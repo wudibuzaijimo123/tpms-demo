@@ -421,7 +421,7 @@
     background: rgba(220,38,38,0.10); border-left: 3.5px solid #dc2626;
   }
   .algo-dock-hdr .algo-hdr-txt {
-    font-size: 12.8px; font-weight: 900; color: #dc2626; letter-spacing: 0.3px;
+    font-size: 12.2px; font-weight: 900; color: #dc2626; letter-spacing: 0.2px; white-space: nowrap;
   }
   body.theme-dark .algo-dock-hdr .algo-hdr-txt,
   body.theme-sunset .algo-dock-hdr .algo-hdr-txt { color: #f87171; }
@@ -439,6 +439,32 @@
   .aq-btn:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
   /* CENTER-TOP STATUS PILL & NEGOTIATION CARD */
+  /* Anti-false-alarm live comparison proof card (visible only in 'hyst' bump scenario) */
+  #bump-proof {
+    pointer-events: auto; display: none; grid-template-columns: 1fr 1fr; gap: 8px;
+    width: min(500px, 92vw); padding: 9px 12px; border-radius: 13px;
+    background: var(--glass-hi); backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(16,185,129,0.55); box-shadow: 0 10px 28px var(--shadow);
+  }
+  #bump-proof.show { display: grid; }
+  .bp-col {
+    padding: 6px 9px; border-radius: 9px; display: flex; flex-direction: column; gap: 3px; text-align: left;
+  }
+  .bp-col.raw { background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.38); }
+  .bp-col.filt { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.45); }
+  .bp-k { font-size: 10.4px; font-weight: 700; color: var(--sub); }
+  .bp-v { font-size: 14.5px; font-weight: 900; font-family: Consolas, monospace; }
+  .bp-col.raw .bp-v { color: var(--red); }
+  .bp-col.filt .bp-v { color: var(--green); }
+  .bp-s { font-size: 10.6px; font-weight: 700; color: var(--text-2); }
+  .bp-col.raw .bp-s b { color: var(--red); }
+  .bp-col.filt .bp-s b { color: var(--green); }
+  @media (max-width: 640px) {
+    #bump-proof { padding: 7px 8px; gap: 6px; }
+    .bp-v { font-size: 12.8px; }
+    .bp-k, .bp-s { font-size: 9.8px; }
+  }
+
   #center-hud {
     position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 22;
     display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
@@ -857,6 +883,32 @@ button { touch-action:manipulation }
   .spot-btn::after { content:attr(data-short); font-size:clamp(10px,3.05vw,13px) }
   #stage { inset:var(--top-h) 0 calc(var(--nav-h) + var(--dash-h)); overflow:hidden }
   #cam-tip { display:none }
+  /* Anti-false-alarm live comparison proof card (visible only in 'hyst' bump scenario) */
+  #bump-proof {
+    pointer-events: auto; display: none; grid-template-columns: 1fr 1fr; gap: 8px;
+    width: min(500px, 92vw); padding: 9px 12px; border-radius: 13px;
+    background: var(--glass-hi); backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(16,185,129,0.55); box-shadow: 0 10px 28px var(--shadow);
+  }
+  #bump-proof.show { display: grid; }
+  .bp-col {
+    padding: 6px 9px; border-radius: 9px; display: flex; flex-direction: column; gap: 3px; text-align: left;
+  }
+  .bp-col.raw { background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.38); }
+  .bp-col.filt { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.45); }
+  .bp-k { font-size: 10.4px; font-weight: 700; color: var(--sub); }
+  .bp-v { font-size: 14.5px; font-weight: 900; font-family: Consolas, monospace; }
+  .bp-col.raw .bp-v { color: var(--red); }
+  .bp-col.filt .bp-v { color: var(--green); }
+  .bp-s { font-size: 10.6px; font-weight: 700; color: var(--text-2); }
+  .bp-col.raw .bp-s b { color: var(--red); }
+  .bp-col.filt .bp-s b { color: var(--green); }
+  @media (max-width: 640px) {
+    #bump-proof { padding: 7px 8px; gap: 6px; }
+    .bp-v { font-size: 12.8px; }
+    .bp-k, .bp-s { font-size: 9.8px; }
+  }
+
   #center-hud { top:calc(var(--top-h) + 9px); left:50%; gap:6px; width:calc(100% - 24px); max-width:540px }
   .status-pill { font-size:11.5px; line-height:1.45; padding:5px 12px; border-radius:12px; text-align:center }
   .sig-legend { gap:12px; padding:4px 10px; font-size:10.5px }
@@ -947,6 +999,32 @@ button { touch-action:manipulation }
   .spot-bar { grid-row:1; grid-column:1 }
   .spot-btn::after { font-size:11px }
   #stage { right:calc(145px + var(--right)) }
+  /* Anti-false-alarm live comparison proof card (visible only in 'hyst' bump scenario) */
+  #bump-proof {
+    pointer-events: auto; display: none; grid-template-columns: 1fr 1fr; gap: 8px;
+    width: min(500px, 92vw); padding: 9px 12px; border-radius: 13px;
+    background: var(--glass-hi); backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(16,185,129,0.55); box-shadow: 0 10px 28px var(--shadow);
+  }
+  #bump-proof.show { display: grid; }
+  .bp-col {
+    padding: 6px 9px; border-radius: 9px; display: flex; flex-direction: column; gap: 3px; text-align: left;
+  }
+  .bp-col.raw { background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.38); }
+  .bp-col.filt { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.45); }
+  .bp-k { font-size: 10.4px; font-weight: 700; color: var(--sub); }
+  .bp-v { font-size: 14.5px; font-weight: 900; font-family: Consolas, monospace; }
+  .bp-col.raw .bp-v { color: var(--red); }
+  .bp-col.filt .bp-v { color: var(--green); }
+  .bp-s { font-size: 10.6px; font-weight: 700; color: var(--text-2); }
+  .bp-col.raw .bp-s b { color: var(--red); }
+  .bp-col.filt .bp-s b { color: var(--green); }
+  @media (max-width: 640px) {
+    #bump-proof { padding: 7px 8px; gap: 6px; }
+    .bp-v { font-size: 12.8px; }
+    .bp-k, .bp-s { font-size: 9.8px; }
+  }
+
   #center-hud { left:var(--left); transform:none; width:180px; align-items:flex-start }
   #center-hud:has(.show) { width:min(380px,72vw) }
   #voice-toast { max-width:42%; left:28% }
@@ -1129,6 +1207,18 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     <div class="neg-btns">
       <button class="nb-ok" onclick="acceptDecel()">同意立即降速</button>
       <button class="nb-no" onclick="rejectDecel()">拒绝（人工接管）</button>
+    </div>
+  </div>
+  <div id="bump-proof">
+    <div class="bp-col raw">
+      <div class="bp-k">未滤波原始采样 (传统单阈值)</div>
+      <div class="bp-v" id="bp-raw">182.2 kPa</div>
+      <div class="bp-s">颠簸冲击越限 · 传统将误报 <b id="bp-bad">0</b> 次</div>
+    </div>
+    <div class="bp-col filt">
+      <div class="bp-k">16点截尾 + 卡尔曼 + 3σ滞环</div>
+      <div class="bp-v" id="bp-filt">182.2 kPa</div>
+      <div class="bp-s">本系统稳守阈值上 · 误报 <b>0 次 ✓</b></div>
     </div>
   </div>
 </div>
@@ -1345,7 +1435,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     <span><i id="ld-ble" class="ld g"></i>BLE心跳</span>
   </div>
   <div class="algo-dock-box">
-    <div class="algo-dock-hdr"><span class="algo-hdr-txt">模块算法精确推演（点开查看）</span><span class="algo-hdr-tag">含动画</span></div>
+    <div class="algo-dock-hdr"><span class="algo-hdr-txt">模块算法精确推演</span><span class="algo-hdr-tag">点开看动画</span></div>
     <div class="algo-quick-grid">
       <button class="aq-btn" onclick="openAlgoModal(0)">① 胎压滤波/卡尔曼</button>
       <button class="aq-btn" onclick="openAlgoModal(1)">② 胎温P₂₀/斜率</button>
@@ -1410,7 +1500,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   </div>
 
   <div class="osc" onclick="openAlgoModal(0)" title="点击查看滤波算法详细数学推导">
-    <div class="osc-h"><span>16点截尾 + 卡尔曼波形</span><b>&lt;0.25kPa</b></div>
+    <div class="osc-h"><span>16点截尾 + 卡尔曼波形</span><b id="osc-badge">&lt;0.25kPa</b></div>
     <canvas id="wave-cv" width="198" height="54"></canvas>
   </div>
 </div>
@@ -1808,160 +1898,97 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   const mineOutdoorGroup = new THREE.Group();
   scene.add(mineOutdoorGroup);
 
-  const rockMat1 = new THREE.MeshStandardMaterial({ color: 0x8a6b4f, roughness: 0.95, metalness: 0.04, flatShading: true });
-  const rockMat2 = new THREE.MeshStandardMaterial({ color: 0x6f553e, roughness: 0.96, metalness: 0.05, flatShading: true });
-  const rockMat3 = new THREE.MeshStandardMaterial({ color: 0x554233, roughness: 0.97, metalness: 0.06, flatShading: true });
+  const rockMat1 = new THREE.MeshStandardMaterial({ color: 0x9b8064, roughness: 0.92, metalness: 0.03 });
+  const rockMat2 = new THREE.MeshStandardMaterial({ color: 0x82684f, roughness: 0.94, metalness: 0.04 });
+  const rockMat3 = new THREE.MeshStandardMaterial({ color: 0x69533f, roughness: 0.95, metalness: 0.05 });
   const rockMats = [rockMat1, rockMat2, rockMat3];
+  const boulderGeo = new THREE.DodecahedronGeometry(0.65, 0);
+  const oreHeapMat = new THREE.MeshStandardMaterial({ color: 0x4b3d33, roughness: 0.98, flatShading: true });
 
-  // 1. Multi-Tiered Stepped Open-Pit Quarry Benches (Left, Right & Far Pit Headwall!)
-  const tiers = [
-    { dist: 14.5, h: 3.4, w: 6.0, mat: rockMat1 },
-    { dist: 21.0, h: 7.4, w: 7.5, mat: rockMat2 },
-    { dist: 29.0, h: 12.2, w: 9.0, mat: rockMat3 },
-    { dist: 38.0, h: 17.6, w: 10.5, mat: rockMat2 }
+  // 1. Clean Architectural Stepped Open-Pit Quarry Benches (Wide uncluttered corridor framing the CAT truck!)
+  function makeTerraceGeo(topW, botW, h, len) {
+    const sh = new THREE.Shape();
+    sh.moveTo(-botW * 0.5, 0); sh.lineTo(botW * 0.5, 0);
+    sh.lineTo(topW * 0.5, h);  sh.lineTo(-topW * 0.5, h);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.18, bevelSegments: 2 });
+    g.translate(0, 0, -len * 0.5);
+    return g;
+  }
+  const cleanTiers = [
+    { dist: 20.5, h: 3.6, topW: 7.0, botW: 9.8,  mat: rockMat1 },
+    { dist: 31.0, h: 8.2, topW: 8.5, botW: 12.2, mat: rockMat2 },
+    { dist: 43.5, h: 13.8, topW: 10.0, botW: 14.8, mat: rockMat3 }
   ];
-  tiers.forEach((tr, ti) => {
+  cleanTiers.forEach((tr) => {
+    const tGeo = makeTerraceGeo(tr.topW, tr.botW, tr.h, 145);
     [-1, 1].forEach(side => {
-      for (let seg = -3; seg <= 3; seg++) {
-        const len = 18.5 + ((seg * 7 + ti * 3) % 4);
-        const jitterX = Math.sin(seg * 1.7 + ti * 2.1) * 1.4;
-        const hJit = tr.h * (0.90 + 0.18 * Math.abs(Math.cos(seg + ti)));
-        const geo = new THREE.CylinderGeometry(tr.w * 0.65, tr.w * 1.08, hJit, 6);
-        geo.scale(1.0, 1.0, len / (tr.w * 1.45));
-        const mesh = new THREE.Mesh(geo, tr.mat);
-        mesh.position.set(side * (tr.dist + jitterX), hJit * 0.46, seg * 15.5);
-        mesh.rotation.y = side * 0.08 * Math.sin(seg + ti);
-        mesh.receiveShadow = true;
-        mineOutdoorGroup.add(mesh);
-      }
+      const m = new THREE.Mesh(tGeo, tr.mat);
+      m.position.set(side * tr.dist, -0.05, -14);
+      m.receiveShadow = true;
+      mineOutdoorGroup.add(m);
     });
   });
 
-  // Curved Far Quarry Headwall Amphitheater (so the horizon is unmistakable terraced mine rock!)
-  for (let k = -4; k <= 4; k++) {
-    const ang = k * 0.20;
-    const rad = 52 + (k % 2) * 3;
-    const hWall = 16 + Math.abs(k) * 1.6;
-    const wMesh = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 11.5, hWall, 6), rockMats[Math.abs(k) % 3]);
-    wMesh.position.set(Math.sin(ang) * rad, hWall * 0.45, -Math.cos(ang) * rad + 4);
-    mineOutdoorGroup.add(wMesh);
-  }
+  // Clean Curved Distant Quarry Amphitheater Rim (smooth horizon backdrop, zero boxy props)
+  const rimTiers = [
+    { rad: 64, h: 9.5,  thick: 9,  mat: rockMat2 },
+    { rad: 74, h: 16.5, thick: 10, mat: rockMat3 }
+  ];
+  rimTiers.forEach(rt => {
+    for (let k = -5; k <= 5; k++) {
+      const ang = k * 0.17;
+      const seg = new THREE.Mesh(makeTerraceGeo(11.5, 14.5, rt.h, rt.thick), rt.mat);
+      seg.position.set(Math.sin(ang) * rt.rad, -0.05, -Math.cos(ang) * rt.rad + 10);
+      seg.rotation.y = -ang;
+      mineOutdoorGroup.add(seg);
+    }
+  });
 
-  // 2. Scrolling Roadside Rocky Safety Berms, Jagged Ore Boulders & Black-Yellow Mine Hazard Posts
+  // Smooth Continuous Sloped Safety Berms along Haul Road Edges (x = ±8.0m -> clean wide framing!)
+  const bermGeo = makeTerraceGeo(0.75, 2.25, 0.72, 130);
+  [-1, 1].forEach(side => {
+    const berm = new THREE.Mesh(bermGeo, rockMat1);
+    berm.position.set(side * 8.05, -0.02, -8);
+    berm.receiveShadow = true;
+    mineOutdoorGroup.add(berm);
+  });
+
+  // 2. Clean Precision Reflective Mining Delineator Posts (spaced cleanly every 13m, zero visual clutter)
   const scrollingMineProps = [];
-  const boulderGeo = new THREE.DodecahedronGeometry(0.65, 0);
+  const postMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
   const hazTex = makeHazardPostTex();
-  const hazMat = new THREE.MeshStandardMaterial({ map: hazTex, roughness: 0.55 });
-  const beaconCapMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8 });
+  const hazMat = new THREE.MeshStandardMaterial({ map: hazTex, roughness: 0.45 });
+  const beaconCapMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.75 });
 
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 16; i++) {
     const side = (i % 2 === 0) ? -1 : 1;
     const grp = new THREE.Group();
-    // Crushed-rock safety berm cluster
-    for (let b = 0; b < 3; b++) {
-      const bm = new THREE.Mesh(boulderGeo, rockMats[(i + b) % 3]);
-      const sc = 0.65 + ((i * 3 + b * 5) % 7) * 0.14;
-      bm.scale.set(sc * 1.25, sc * 0.72, sc * 1.15);
-      bm.position.set(side * (0.4 + b * 0.55), sc * 0.26, (b - 1) * 1.15);
-      bm.rotation.set(b * 0.6, i * 0.9, b * 0.4);
-      bm.castShadow = true; bm.receiveShadow = true;
-      grp.add(bm);
-    }
-    // Every other cluster gets a black-yellow mine hazard delineator post
-    if (i % 2 === 0 || i % 3 === 0) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.05, 8), hazMat);
-      post.position.set(-side * 0.35, 0.52, 0);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), beaconCapMat);
-      cap.position.set(-side * 0.35, 1.10, 0);
-      grp.add(post, cap);
-    }
-    grp.position.set(side * 6.55, 0, -52 + i * 4.6);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.14, 12), postMetalMat);
+    base.position.y = 0.07;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.08, 12), hazMat);
+    post.position.y = 0.61;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.10, 12), beaconCapMat);
+    cap.position.y = 1.18;
+    grp.add(base, post, cap);
+    grp.position.set(side * 6.85, 0, -52 + i * 6.8);
     scene.add(grp);
     scrollingMineProps.push(grp);
   }
 
-  // Scrolling Mine Warning Sign ("⚠ 矿区重载陡坡 8% / 碎石颠簸")
+  // Recessed Roadside Mine Warning Sign (cleanly offset at x = 8.2m so it never overlaps the hero truck)
   const signGroup = new THREE.Group();
-  const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.8, 10), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 }));
-  signPost.position.y = 1.4;
-  const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.15, 0.08), new THREE.MeshStandardMaterial({ map: makeMineSignTex(), roughness: 0.45 }));
-  signBoard.position.set(0, 2.45, 0);
+  const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 2.7, 12), postMetalMat);
+  signPost.position.y = 1.35;
+  const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.08, 0.07), new THREE.MeshStandardMaterial({ map: makeMineSignTex(), roughness: 0.42 }));
+  signBoard.position.set(0, 2.42, 0);
   signGroup.add(signPost, signBoard);
-  signGroup.position.set(6.9, 0, -14);
-  signGroup.rotation.y = -0.32;
+  signGroup.position.set(8.2, 0, -18);
+  signGroup.rotation.y = -0.35;
   mineOutdoorGroup.add(signGroup);
   scrollingMineProps.push(signGroup);
 
-  // 3. Industrial Mine Landmarks: Left-Bench Hydraulic Excavator + Right-Bench Crusher/Conveyor + Floodlight Towers
-  const indSteel = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.38 });
-  const indYellow = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.25, roughness: 0.42 });
-  const oreHeapMat = new THREE.MeshStandardMaterial({ color: 0x4b3d33, roughness: 0.98, flatShading: true });
-
-  // Mining Excavator on Left First Bench (with articulated turret + boom for living quarry animation!)
-  const excGroup = new THREE.Group();
-  const exTrackL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 3.6), indSteel); exTrackL.position.set(-1.1, 0.32, 0);
-  const exTrackR = exTrackL.clone(); exTrackR.position.x = 1.1;
-  const exTurret = new THREE.Group(); exTurret.position.y = 0.68;
-  const exBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.35, 3.2), indYellow); exBody.position.set(0, 0.67, -0.2);
-  const exCab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 1.4), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.25 }));
-  exCab.position.set(0.72, 1.57, 0.55);
-  const exArmPivot = new THREE.Group(); exArmPivot.position.set(-0.2, 1.25, 0.9);
-  const exBoom = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.52), indYellow); exBoom.position.set(0, 1.35, 0.95); exBoom.rotation.x = 0.58;
-  const exStick = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.5, 0.40), indYellow); exStick.position.set(0, 1.45, 2.8); exStick.rotation.x = -0.45;
-  const exBucket = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.0), indSteel); exBucket.position.set(0, 0.20, 3.5);
-  exArmPivot.add(exBoom, exStick, exBucket);
-  exTurret.add(exBody, exCab, exArmPivot);
-  excGroup.add(exTrackL, exTrackR, exTurret);
-  excGroup.position.set(-15.5, 3.1, -13.5);
-  excGroup.rotation.y = 0.68;
-  mineOutdoorGroup.add(excGroup);
-
-  // Distant Mountain Ridge Peaks rising behind Quarry Headwall + Crawling Distant Bench Haul Truck!
-  const mtnMat = new THREE.MeshStandardMaterial({ color: 0x6b6058, roughness: 0.98, flatShading: true });
-  for (let m = -4; m <= 4; m++) {
-    const mh = 26 + ((Math.abs(m) * 7) % 14);
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(18 + (m % 2) * 5, mh, 5), mtnMat);
-    peak.position.set(m * 19, mh * 0.44, -76 - (Math.abs(m) % 3) * 8);
-    peak.rotation.y = m * 0.7;
-    mineOutdoorGroup.add(peak);
-  }
-  const bgTruck = new THREE.Group();
-  const bgBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.95, 2.2), indYellow); bgBody.position.y = 0.85;
-  const bgBed  = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.85, 1.9), indYellow); bgBed.position.set(0, 1.45, -0.35);
-  const bgCab  = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.75), indSteel); bgCab.position.set(-0.28, 1.55, 0.78);
-  bgTruck.add(bgBody, bgBed, bgCab);
-  bgTruck.position.set(20.5, 7.6, -24);
-  bgTruck.rotation.y = Math.PI;
-  mineOutdoorGroup.add(bgTruck);
-
-  // Crusher Hopper + Inclined Conveyor Gantry + Ore Stockpile on Right Bench
-  const plantGroup = new THREE.Group();
-  const hopper = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.3, 3.2, 4), indSteel); hopper.position.set(0, 3.8, 0); hopper.rotation.y = Math.PI/4;
-  for (let lx of [-1.8, 1.8]) for (let lz of [-1.8, 1.8]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.8, 0.32), indSteel); leg.position.set(lx, 1.9, lz); plantGroup.add(leg);
-  }
-  const convBelt = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 16.5), indSteel);
-  convBelt.position.set(-1.6, 5.4, -7.2); convBelt.rotation.x = 0.24;
-  const convRoof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.16, 16.5), indYellow);
-  convRoof.position.set(-1.6, 5.78, -7.2); convRoof.rotation.x = 0.24;
-  const oreCone = new THREE.Mesh(new THREE.ConeGeometry(4.8, 4.4, 7), oreHeapMat); oreCone.position.set(-1.8, 2.1, -14.8);
-  plantGroup.add(hopper, convBelt, convRoof, oreCone);
-  plantGroup.position.set(17.2, 3.0, -9.5);
-  plantGroup.rotation.y = -0.35;
-  mineOutdoorGroup.add(plantGroup);
-
-  // High-Mast Mine Floodlight Towers (2 flanking towers)
-  [[-11.8, 0, -24], [12.4, 0, -28]].forEach(([tx, ty, tz]) => {
-    const tw = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.32, 12.5, 8), indSteel); pole.position.y = 6.25;
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 0.32), indSteel); bar.position.y = 12.3;
-    const lamps = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.38), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 1.9 }));
-    lamps.position.set(0, 12.15, 0.18);
-    tw.add(pole, bar, lamps); tw.position.set(tx, ty, tz);
-    mineOutdoorGroup.add(tw);
-  });
-
-  // Outdoor GPS Satellites + Beams (GY-GPSV3-NEO ≥4 Satellites)
+  // Outdoor GPS Satellites + Beams (GY-GPSV3-NEO ≥4 Satellites, cleanly aloft above horizon)
   const satGroup = new THREE.Group(), satNodes = [];
   for (let i = 0; i < 4; i++) {
     const sg = new THREE.Group();
@@ -1973,7 +2000,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     sg.add(core, w1, w2);
     const beam = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 4.4, 2.3)]),
-      new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.34 })
+      new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.30 })
     );
     satGroup.add(sg, beam); satNodes.push({ sg, beam });
   }
@@ -2869,6 +2896,31 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   hazardBoulderGroup.visible = false;
   scene.add(hazardBoulderGroup);
 
+  // 2b) Dedicated Zero-Clipping Washboard Gravel Bump Test Track (for 'hyst' Anti-False-Alarm visual proof!)
+  const hazardBumpGroup = new THREE.Group();
+  const bumpRowOffsets = [];
+  const bumpRibMat = new THREE.MeshStandardMaterial({ color: 0x8b7359, roughness: 0.90, metalness: 0.04 });
+  const bumpEdgeMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.80 });
+  for (let r = 0; r < 14; r++) {
+    const rz = r * 1.9 - 10.0;
+    bumpRowOffsets.push(rz);
+    // Low-profile bevelled washboard speed-rib spanning both wheel tracks (height = 0.075m -> tires ride over cleanly!)
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.12, 4.7, 8, 1, false, 0, Math.PI), bumpRibMat);
+    rib.rotation.z = Math.PI * 0.5;
+    rib.scale.set(1, 1, 1.35);
+    rib.position.set(0, 0.01, rz);
+    hazardBumpGroup.add(rib);
+    // Emerald anti-false-alarm test-zone lane edge markers
+    [-2.62, 2.62].forEach(ex => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.85), bumpEdgeMat);
+      m.position.set(ex, 0.02, rz);
+      hazardBumpGroup.add(m);
+    });
+  }
+  hazardBumpGroup.position.set(0, 0, 4);
+  hazardBumpGroup.visible = false;
+  scene.add(hazardBumpGroup);
+
   // 3) Glowing Red/Amber Steep Braking Strips (for 'highT' downhill overheat auto-demo)
   const hazardSlopeGroup = new THREE.Group();
   for (let k = 0; k < 4; k++) {
@@ -3375,7 +3427,8 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     if(S.mountDemo) toggleMountDemo(false);
     if(narrow.matches && btnEl) clearSheet();
     S.scenario = name; S.scenTime = 0; S.probeDetached = false; S.probeTimer = 0;
-    hazardNailGroup.visible = false; hazardBoulderGroup.visible = false; hazardSlopeGroup.visible = false;
+    hazardNailGroup.visible = false; hazardBoulderGroup.visible = false; hazardSlopeGroup.visible = false; hazardBumpGroup.visible = false;
+    document.getElementById('bump-proof')?.classList.remove('show');
     hazardState.type = null; hazardState.hit = false; hazardState.z = 16.5; hazardState.flash = 0; hazardState.autoDecelTimer = 0;
     document.getElementById('btn-probe').textContent = '拔掉 DS18B20';
     document.querySelectorAll('.sbtn').forEach(b => b.classList.remove('active'));
@@ -3410,9 +3463,15 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
       setCam(1.15, 0.18, 5.2, 1.35, 1.25, 2.08);
       showVoiceToast(`🔧 ${envName} · 传感器脱落`, '模拟温度传感器震断脱落，3.0 s 内自动检出开路故障（TS）并向总部上报！');
     } else if (name === 'hyst') {
-      S.pTarget = 179.0; S.tTarget = 35; S.pl = 180; S.vThrottle = 66;
-      setCam(1.15, 0.18, 5.2, 1.35, 1.25, 2.08);
-      showVoiceToast(`〰 ${envName} · 颠簸路防误报`, '胎压在临界值 180 kPa 上下来回颠簸抖动，系统依靠双阈值防抖（必须恢复到 ≥183 kPa 才解除），彻底杜绝报警灯乱闪！');
+      S.pTarget = 182.2; S.kfX = 182.2; S.kfXPrev = 182.2; S.pFilt = 182.2; S.dpdt = 0;
+      S.rawHist.fill(182.2); S.filtHist.fill(182.2); S.slopeHist = [182.2, 182.2, 182.2, 182.2, 182.2, 182.2];
+      S.tTarget = 35; S.pl = 180; S.ph = 320; S.th = 65; S.vThrottle = 64;
+      S.mask = 0; S.prevMask = 0; S.decelMode = 'NORMAL'; S.bumpBlocked = 0;
+      document.getElementById('sup-banner').classList.remove('show');
+      hazardState.type = 'bump'; hazardState.z = 4.0; hazardBumpGroup.position.z = 4.0; hazardBumpGroup.visible = true;
+      document.getElementById('bump-proof')?.classList.add('show');
+      setCam(0.68, 0.22, 14.4, -0.10, 1.80, 0.30);
+      showVoiceToast(`〰 ${envName} · 颠簸防误报对比`, '矿车驶入搓板碎石颠簸带：未滤波原始读数剧烈跌破 180 kPa，而「16点截尾+卡尔曼+3σ滞环」牢牢稳在 182 kPa，实现 0 误报、0 误降速！');
     }
     slP.value = S.pTarget; slT.value = S.tTarget; slV.value = S.vThrottle; slPL.value = S.pl; slPH.value = S.ph; slTH.value = S.th;
   };
@@ -4896,7 +4955,13 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     wctx.strokeStyle = 'rgba(148,163,184,0.16)'; wctx.lineWidth = 0.8;
     for (let gy of [14, 27, 40]) { wctx.beginPath(); wctx.moveTo(0, gy); wctx.lineTo(w, gy); wctx.stroke(); }
     for (let gx = 33; gx < w; gx += 33) { wctx.beginPath(); wctx.moveTo(gx, 0); wctx.lineTo(gx, h); wctx.stroke(); }
-    const mapY = v => Math.max(4, Math.min(h - 4, h/2 - (v - S.pTarget) * 1.2));
+    const scaleY = (S.scenario === 'hyst') ? 0.85 : 1.2;
+    const mapY = v => Math.max(4, Math.min(h - 4, h/2 - (v - S.pTarget) * scaleY));
+    if (S.scenario === 'hyst') {
+      const yPL = mapY(S.pl);
+      wctx.save(); wctx.setLineDash([4, 3]); wctx.strokeStyle = 'rgba(239,68,68,0.85)'; wctx.lineWidth = 1.0;
+      wctx.beginPath(); wctx.moveTo(0, yPL); wctx.lineTo(w, yPL); wctx.stroke(); wctx.restore();
+    }
     // Soft gradient fill under filtered Kalman curve
     const grad = wctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, 'rgba(16,185,129,0.28)'); grad.addColorStop(1, 'rgba(16,185,129,0.01)');
@@ -4962,7 +5027,7 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     } else if ((S.scenario === 'boulder' || S.scenario === 'highP') && hazardState.hit) {
       S.pTarget = Math.min(356, S.pTarget + dt * 18.5); slP.value = S.pTarget;
     } else if (S.scenario === 'hyst') {
-      S.pTarget = 180.8 + Math.sin(S.scenTime * 2.3) * 1.6; slP.value = S.pTarget;
+      S.pTarget = 182.2 + Math.sin(S.scenTime * 1.8) * 0.55; slP.value = S.pTarget;
     }
     // In cinematic auto-demo scenarios, auto-accept deceleration after 3.5s so teachers see full ramp-down effortlessly!
     if (S.decelMode === 'COUNTDOWN' && ['nail','highT','boulder'].includes(S.scenario)) {
@@ -4974,14 +5039,18 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     }
 
     // 16-pt alpha-trimmed mean
+    const bumpShock = (S.scenario === 'hyst') && (Math.sin(S.scenTime * 10.5) > 0.25);
     const arr = [];
     for (let i = 0; i < 16; i++) {
       let s = S.pTarget + (Math.random() - 0.5) * 1.4;
       if (S.spikeQueue > 0 && i === 3) s += 17.4;
       if (S.spikeQueue > 0 && i === 12) s -= 16.2;
+      if (bumpShock && i === 2) s -= (18.5 + Math.random() * 9.5); // Severe road shock plunging well below PL=180!
+      if (bumpShock && i === 13) s += (16.0 + Math.random() * 8.5);
       arr.push(s);
     }
-    S.pRaw = (S.spikeQueue > 0) ? arr[3] : arr[0];
+    S.pRaw = (S.spikeQueue > 0) ? arr[3] : (bumpShock ? arr[2] : arr[0]);
+    if (S.scenario === 'hyst' && S.pRaw < S.pl) { S.bumpBlocked = (S.bumpBlocked || 0) + 1; }
     if (S.spikeQueue > 0) S.spikeQueue--;
     arr.sort((a, b) => a - b);
     let sm = 0; for (let i = 1; i < 15; i++) sm += arr[i];
@@ -5096,9 +5165,18 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     document.getElementById('ol-ph').textContent = Math.round(S.ph);
     document.getElementById('ol-th').textContent = S.th.toFixed(1);
     const om = document.getElementById('ol-msg');
-    om.textContent = fault ? ('ALM:' + fCode(S.mask) + (S.decelMode==='DECEL'?' 降速':'')) : 'ST:四维闭环正常';
+    om.textContent = fault ? ('ALM:' + fCode(S.mask) + (S.decelMode==='DECEL'?' 降速':'')) : (S.scenario==='hyst' ? 'ST:颠簸滤除0误报' : 'ST:四维闭环正常');
     om.className = fault ? 'oled-err' : '';
-    const ost = document.getElementById('oled-st'); ost.textContent = fault ? fCode(S.mask) : 'NORMAL'; ost.className = 'badge ' + (fault ? 'red' : 'cyan');
+    const ost = document.getElementById('oled-st'); ost.textContent = fault ? fCode(S.mask) : (S.scenario==='hyst' ? '防误报' : 'NORMAL'); ost.className = 'badge ' + (fault ? 'red' : 'cyan');
+
+    const oscB = document.getElementById('osc-badge');
+    if (oscB) oscB.textContent = S.scenario === 'hyst' ? `拦截${S.bumpBlocked||0}次·0误报` : '<0.25kPa';
+    if (S.scenario === 'hyst') {
+      const br = document.getElementById('bp-raw'), bf = document.getElementById('bp-filt'), bb = document.getElementById('bp-bad');
+      if (br) br.textContent = S.pRaw.toFixed(1) + ' kPa' + (S.pRaw < S.pl ? ' (<180!)' : '');
+      if (bf) bf.textContent = S.pFilt.toFixed(1) + ' kPa (稳态)';
+      if (bb) bb.textContent = String(S.bumpBlocked || 0);
+    }
 
     document.getElementById('orb').className = 'orb' + (fault ? ' alarm' : '');
     const neg = document.getElementById('neg-card'); neg.classList.toggle('show', S.decelMode === 'COUNTDOWN');
@@ -5145,14 +5223,7 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
 
     updateMount(now);
 
-    // Animate Living Open-Pit Mine Background (Excavator digging swing + distant bench truck crawling!)
-    if (mineOutdoorGroup.visible) {
-      exTurret.rotation.y = Math.sin(t * 0.45) * 0.42;
-      exArmPivot.rotation.x = Math.sin(t * 0.90) * 0.18;
-      bgTruck.position.z = ((t * 1.4) % 52) - 34;
-    }
-
-    // Scroll rough mine rock berms, boulders & warning sign (and tunnel steel arches in PIT mode!)
+    // Scroll clean reflective mine delineator posts & warning sign (and tunnel steel arches in PIT mode!)
     if (S.env === 'OUTDOOR') {
       scrollingMineProps.forEach(b => {
         b.position.z -= spdMS * 0.62 * dt;
@@ -5203,6 +5274,17 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
         if (Math.random() < 0.08) S.spikeQueue = Math.max(S.spikeQueue, 4);
       }
       if (hazardState.z < -26) hazardState.z = 11.0;
+    } else if (hazardState.type === 'bump' && hazardBumpGroup.visible) {
+      hazardState.z -= Math.max(5.5, spdMS * 0.40) * dt;
+      if (hazardState.z < -7.4) hazardState.z += 11.4;
+      hazardBumpGroup.position.z = hazardState.z;
+      for (const rz of bumpRowOffsets) {
+        const wz = hazardState.z + rz;
+        const df = Math.abs(wz - 2.08);
+        const dr = Math.abs(wz + 1.92);
+        if (df < 0.58) frontLift = Math.max(frontLift, Math.cos((df / 0.58) * Math.PI * 0.5) * 0.115);
+        if (dr < 0.58) rearLift  = Math.max(rearLift,  Math.cos((dr / 0.58) * Math.PI * 0.5) * 0.115);
+      }
     } else if (hazardState.type === 'slope' && hazardSlopeGroup.visible) {
       hazardState.z -= Math.max(4.6, spdMS * 0.28) * dt;
       hazardSlopeGroup.position.z = hazardState.z;
