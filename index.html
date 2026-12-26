@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>基于STM32的矿区汽车胎压与温度异常追踪溯源系统 · 模拟装置</title>
 <style>
   /* ============ THEME TOKENS (LIGHT / DARK / SUNSET) ============ */
@@ -695,10 +695,277 @@
   .src-pre .cm { color: #64748b; }
   .src-pre .kw { color: #38bdf8; font-weight: 700; }
   .src-pre .nu { color: #fbbf24; }
+/* Keep overlay bounds independent of text length and phone browser chrome. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
+body { --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --left:max(12px,env(safe-area-inset-left,0px)); --right:max(12px,env(safe-area-inset-right,0px)); }
+button { touch-action:manipulation }
+#stage canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab }
+#stage canvas:active { cursor:grabbing }
+.mobile-only, #sheet-shade, .sig-legend b { display:none }
+.brand { flex:1; overflow:hidden }
+.brand > div:last-of-type { min-width:0 }
+.brand-t,.brand-s { overflow:hidden; text-overflow:ellipsis }
+#center-hud { width:calc(100% - 648px); left:calc(50% + 38px); text-align:center }
+.sig-legend { gap:12px; padding:6px 14px; line-height:1.25 }
+.sig-legend>span { white-space:nowrap }
+#sms-pop { max-height:calc(100dvh - 96px); overflow:auto; top:auto; bottom:14px }
+#cockpit { width:min(738px,calc(100% - 638px)); justify-content:space-between }
+.kpis { flex:1; min-width:0 }
+.kpi { min-width:0; flex:1 }
+#cam-tip { bottom:18px }
+#btn-mount,#mobile-mount,#btn-mount.on { background:#075e9e!important; color:white!important; border-color:#388dcd!important }
+#pin-leaders,#part-labels { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; overflow:hidden }
+.pin { transform:translate(-50%,-50%); border-radius:9px; padding:6px 10px }
+.pin:hover { transform:translate(-50%,-50%) scale(1.03) }
+.pin::after,.pin .pa { display:none }
+.pin .pn { font-size:11px }
+.pin .pv { font:700 12px/1.35 Consolas,monospace }
+.pin .pn::after { content:"  ›" }
+@media(min-width:1101px) and (max-width:1530px) {
+  .brand-t,.brand-s { display:none }
+  .brand b { display:block; white-space:nowrap; font-size:14px }
+  .spot-btn,.tbtn { padding:6px; font-size:11px }
+}
+@media(min-width:1101px) and (max-width:1310px) {
+  .brand { display:none }
+  .spot-btn,.tbtn { padding:6px 5px; font-size:10.5px }
+  .sig-legend span span { display:none }
+  .sig-legend b { display:inline }
+  #cockpit { left:calc(50% + 38px); gap:6px; padding:8px }
+  .kpis { gap:4px }
+  .kpi { padding:6px }
+  .osc,#wave-cv { width:130px }
+  .osc-h b { display:none }
+}
+@media(min-width:1101px) and (max-width:1450px) {
+  #cockpit { left:calc(50% + 38px) }
+}
+@media(max-width:1100px), (max-height:620px) {
+  body { --nav-h:calc(60px + var(--safe-b)); --top-h:calc(94px + var(--safe-t)); --dash-h:126px }
+  #topbar { top:0; left:0; right:0; height:var(--top-h); gap:5px;
+    border-radius:0; border-width:0 0 1px; display:grid; grid-template-columns:1fr auto;
+    padding:calc(6px + var(--safe-t)) var(--right) 7px var(--left); box-shadow:0 2px 16px #0d253911 }
+  .brand { display:flex; gap:8px; overflow:visible }
+  .brand>div:last-of-type { display:none }
+  .brand b { display:block; font-size:clamp(12px,3.8vw,16px); white-space:nowrap }
+  .orb { width:8px; height:8px }
+  .mobile-actions { display:flex; gap:6px }
+  .mobile-actions button,.mc-btn { border:1px solid var(--line); border-radius:9px; color:var(--text);
+    padding:0 11px; font-size:12px; font-weight:700; background:var(--btn-bg); min-height:35px }
+  #mobile-sms { position:relative }
+  #mobile-sms.has-alert::after { content:""; position:absolute; right:-2px; top:-2px; width:9px; height:9px; border-radius:50%; background:#e54238 }
+  .spot-bar { grid-column:1/-1; display:grid; grid-template-columns:repeat(5,1fr); padding:2px; gap:1px }
+  .spot-btn { font-size:0; padding:0; height:32px; min-width:0 }
+  .spot-btn::after { content:attr(data-short); font-size:clamp(10px,3.05vw,13px) }
+  #stage { inset:var(--top-h) 0 calc(var(--nav-h) + var(--dash-h)); overflow:hidden }
+  #cam-tip { display:none }
+  #center-hud { top:calc(var(--top-h) + 9px); left:50%; gap:6px; width:calc(100% - 24px); max-width:540px }
+  .status-pill { font-size:11.5px; line-height:1.45; padding:5px 12px; border-radius:12px; text-align:center }
+  .sig-legend { gap:12px; padding:4px 10px; font-size:10.5px }
+  .sig-legend span span { display:none }
+  .sig-legend b { display:inline }
+  #neg-card { max-width:100% }
+  #center-hud:has(.show) .sig-legend { display:none }
+  #neg-sec { white-space:nowrap }
+  .nb-ok,.nb-no { min-height:38px }
+  #mobile-nav { display:grid; position:fixed; bottom:0; left:0; right:0; z-index:36;
+    grid-template-columns:repeat(5,1fr); height:var(--nav-h); padding:4px var(--right) calc(4px + var(--safe-b)) var(--left);
+    background:var(--glass-hi); border-top:1px solid var(--line); backdrop-filter:blur(24px) }
+  #mobile-nav button { border:0; background:transparent; color:var(--text-2); font-size:12px;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; font-weight:600; border-radius:10px }
+  #mobile-nav button.active { color:var(--accent); background:rgba(2,132,199,.11) }
+  #mobile-nav svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  #cockpit { width:100%; max-width:none; height:var(--dash-h); left:0; transform:none; bottom:var(--nav-h);
+    padding:8px var(--right) 6px var(--left); border-radius:0; border-width:1px 0 0; gap:6px;
+    display:grid; grid-template-columns:58px 1fr; grid-template-rows:1fr 37px; box-shadow:0 -6px 24px #10223915 }
+  .gauge,.gauge svg { width:58px; height:58px }
+  .gauge-in { padding-top:1px }
+  .g-num { font-size:16px }
+  .g-unit,.g-st { font-size:9px; margin:0 }
+  .kpis { gap:4px }
+  .kpi { border-radius:8px; padding:5px 2px; text-align:center }
+  .kl { font-size:0 }
+  .kl::before { font-size:11.5px; font-weight:600 }
+  .kpi:nth-child(1) .kl::before { content:'胎压 kPa' }
+  .kpi:nth-child(2) .kl::before { content:'胎温 ℃' }
+  .kpi:nth-child(3) .kl::before { content:'驱动占空比' }
+  .ks { line-height:13px; font-size:clamp(8px,2.35vw,11px); white-space:nowrap }
+  .kv { font-size:17px; margin:1px 0 }
+  .osc { display:flex; width:100%; align-items:center; gap:12px; grid-column:1/-1 }
+  .osc-h { display:block; font-size:10px; margin:0 }
+  .osc-h b { display:block }
+  #wave-cv { height:34px; min-width:0; flex:1 }
+  #console,#oled-dock,#mobile-tools,#sms-pop { position:fixed; display:none; left:50%; right:auto; top:auto;
+    bottom:var(--nav-h); max-height:calc(100dvh - var(--nav-h) - var(--safe-t) - 50px); width:min(100%,500px);
+    transform:translateX(-50%); z-index:35; border-radius:18px 18px 0 0; overflow:auto; overscroll-behavior:contain; transition:none }
+  #console { overflow:hidden }
+  #console.sheet,#oled-dock.sheet,#mobile-tools.sheet,#sms-pop.show { display:flex; flex-direction:column; opacity:1; pointer-events:auto; transform:translateX(-50%); animation:sheet-in .22s ease-out }
+  #sms-pop.show { display:block; z-index:37 }
+  .ph-hdr { position:sticky; top:-9px; background:#0f172a; z-index:2; padding:6px 0 }
+  .ph-x { width:32px; height:32px; flex-shrink:0 }
+  body:has(#neg-card.show) #sms-pop.show { max-height:calc(100dvh - var(--nav-h) - var(--top-h) - 180px) }
+  #mobile-tools,.sheet { background:var(--glass-hi); padding:14px; border-top:1px solid var(--line) }
+  #console.sheet { padding:0 }
+  #sheet-shade { background:#04162655; position:fixed; inset:0; border:none; z-index:32 }
+  body:has(.sheet) #sheet-shade { display:block }
+  #mobile-tools .tool-row { display:grid; grid-template-columns:1fr 1fr; gap:9px }
+  .tbtn,.aq-btn,.c-tab,.sbtn,.lbtn { min-height:40px; font-size:12px }
+  .c-tab { padding:10px 2px }
+  .c-body { min-height:0; padding:12px; overscroll-behavior:contain }
+  #console input[type=text] { min-width:0; font-size:16px }
+  .pane { gap:12px }
+  #voice-toast { width:min(92vw,480px); font-size:11.5px; padding:7px 11px;
+    bottom:calc(var(--nav-h) + var(--dash-h) + 6px); max-height:22dvh; overflow:auto }
+  #algo-backdrop { padding:8px }
+  #algo-modal { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); width:min(100%,800px) }
+  .algo-hdr,.algo-body,.algo-tabs { padding:10px }
+  .algo-title { font-size:13px }
+  .algo-close { flex-shrink:0 }
+  .algo-tabs { grid-template-columns:1fr 1fr }
+  .algo-body { display:block; overflow-wrap:anywhere }
+  .algo-body>* { margin-bottom:10px }
+  .pin { padding:4px 7px }
+  .pin .pn,.pin .pv { font-size:10px }
+  @keyframes sheet-in { from { opacity:.25; transform:translate(-50%,14px) } }
+}
+@media (max-height:720px) and (max-width:1100px), (max-height:620px) {
+  body { --dash-h:82px; --nav-h:calc(52px + var(--safe-b)) }
+  #cockpit { grid-template-rows:1fr; grid-template-columns:52px 1fr min(17vw,110px); gap:4px; padding:6px }
+  .gauge,.gauge svg { width:52px; height:52px }
+  .osc { display:block; grid-column:3 }
+  #wave-cv { width:100%; height:32px }
+  .osc-h { font-size:0 }
+  .osc-h b { font-size:9px; text-align:center }
+  .kpi { padding:3px 1px }
+  .ks { white-space:normal; line-height:10px; min-height:20px }
+  .kl::before { font-size:10px }
+  .kv { font-size:15px }
+  .sig-legend { display:none }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  body { --top-h:calc(49px + var(--safe-t)); --dash-h:0px; --nav-h:calc(45px + var(--safe-b)) }
+  #topbar { grid-template-columns:1fr auto; gap:8px; padding-block:calc(4px + var(--safe-t)) 4px }
+  .brand { display:none }
+  .spot-bar { grid-row:1; grid-column:1 }
+  .spot-btn::after { font-size:11px }
+  #stage { right:calc(145px + var(--right)) }
+  #center-hud { left:var(--left); transform:none; width:180px; align-items:flex-start }
+  #center-hud:has(.show) { width:min(380px,72vw) }
+  #voice-toast { max-width:42%; left:28% }
+  #cockpit { left:auto; right:0; top:var(--top-h); height:auto; width:calc(145px + var(--right)); display:flex; flex-direction:column; padding:6px var(--right) 6px 6px; overflow:auto; gap:4px }
+  .kpis { flex-direction:column; min-height:150px; width:100% }
+  .kpi { display:grid; grid-template-columns:1fr 1fr; align-items:center }
+  .ks { grid-column:1/-1; min-height:0 }
+  #mobile-nav button { flex-direction:row; gap:7px }
+  #mobile-nav svg { width:17px }
+  body:has(#neg-card.show) #sms-pop.show { right:var(--right); left:auto; transform:none; max-height:calc(100dvh - var(--nav-h) - 12px); width:38vw; animation:none }
+}
+@media (max-width:365px) {
+  body { --left:7px; --right:7px }
+  .mobile-actions button { padding:0 7px; font-size:11px }
+  .c-tab,.sbtn { font-size:11px }
+  .kpis { gap:2px }
+  .ks { font-size:8px; white-space:normal }
+}
+
+/* Dedicated inspection space. The simulator keeps running behind the wheel view. */
+body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
+.inspect #console,.inspect #oled-dock,.inspect #cockpit,.inspect #callout-layer,.inspect #mobile-nav,
+.inspect #cam-tip,.inspect #voice-toast,.inspect .status-pill,.inspect .sig-legend,.inspect #sms-pop,
+.inspect #mobile-tools,.inspect #sheet-shade { display:none!important }
+.inspect #center-hud { top:var(--inspect-top); width:95%; left:50%; transform:translateX(-50%); align-items:center; z-index:38 }
+.inspect #stage { inset:var(--inspect-top) 0 var(--inspect-bottom); background:radial-gradient(ellipse at 42% 35%,#3b5266,#0b1928 78%) }
+.inspect #stage::after { content:""; position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(#c3e2ff0a 1px,transparent 1px),linear-gradient(90deg,#c3e2ff0a 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(to right,transparent,#000 80%) }
+#mount-card { bottom:max(12px,var(--safe-b)); left:50%; transform:translateX(-50%); width:min(620px,calc(100% - 24px));
+  border:1px solid #446582; background:#12263b; color:#f3f8fd; box-shadow:0 10px 26px #0003; padding:13px 16px; z-index:35 }
+.mc-title { color:#f4faff; font-size:16px; line-height:1.4 }
+#mc-anim-lbl { color:#a6cee8; margin-top:3px; font-size:12px }
+.mc-btn,.mc-btn.sec { min-height:38px; font-size:13px; font-weight:600; border:1px solid #3c5b77; border-radius:8px; padding:5px 9px; background:#1a334c; color:#dceefa; white-space:nowrap }
+#btn-mc-exp,.mc-btn[aria-pressed=true] { background:#5ad9fa; color:#062031; border-color:#69d8ff }
+.mc-track { height:3px; background:#314964; margin:10px 0; border-radius:5px }
+.mc-track i { display:block; height:100%; background:#5ad9fa; transform-origin:left }
+.mc-foot { display:grid; grid-template-columns:1.15fr repeat(3,1fr); padding:0; border:none; gap:7px }
+.mc-grid { position:absolute; bottom:calc(100% + 8px); right:0; background:#12263b; border:1px solid #496989; padding:14px; border-radius:12px; color:#daeafa; font-size:13px; line-height:1.65; max-height:49dvh; overflow:auto }
+.mc-grid[hidden] { display:none }
+.mc-grid b,.mc-grid b[style] { color:#79defc!important }
+.part-label { position:absolute; display:flex; gap:6px; align-items:center; white-space:nowrap; background:#0c2035f5; color:#f4f9ff;
+  border:1px solid #6390ac; box-shadow:0 4px 12px #0003; padding:6px 10px; font-size:13px; border-radius:7px; font-weight:600;
+  transform:translate(-50%,-50%) }
+.part-label b { color:#62e5ff; font:700 12px Consolas,monospace }
+#part-labels svg { position:absolute; width:100%; height:100% }
+#part-labels { z-index:3 }
+@media (max-width:1100px), (max-height:620px) {
+  body.inspect { --inspect-top:calc(56px + var(--safe-t)); --inspect-bottom:calc(143px + var(--safe-b)) }
+  .inspect #topbar { height:var(--inspect-top); grid-template-rows:1fr }
+  .inspect .spot-bar,.inspect #mobile-sms { display:none }
+  .inspect .brand { display:flex }
+  .part-label { font-size:11px; padding:5px; gap:3px }
+  .part-label b { font-size:10px }
+  .mc-title { font-size:14px }
+  #mount-card { width:min(520px,calc(100% - 16px)); padding:11px }
+  .mc-btn,.mc-btn.sec { padding:4px 6px; font-size:12px }
+  #mc-anim-lbl { font-size:11px }
+  .mc-foot { gap:4px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  body.inspect { --inspect-top:0px; --inspect-bottom:0px }
+  .inspect #topbar { display:none }
+  .inspect #stage { right:calc(172px + var(--right)) }
+  #mount-card { width:170px; right:var(--right); left:auto; transform:translateY(50%); bottom:50%; max-height:96dvh; overflow:auto }
+  .mc-hdr { flex-direction:column; align-items:stretch; gap:8px }
+  .mc-foot { grid-template-columns:1fr 1fr }
+  .mc-grid { position:static; max-height:none; padding:5px; margin-top:6px }
+}
+@media(prefers-reduced-motion:reduce) { *,*::after { transition-duration:0s!important; animation-duration:0s!important } }
+.part-label[hidden],#part-labels[hidden] { display:none }
+
+.pin.compact .pv { display:none }
+.pin.compact { padding:7px 6px; border-radius:7px }
+.pin.compact.danger { color:white }
+#pin-leaders { opacity:.78 }
+.inspect #pin-leaders { display:none!important }
+@media(max-width:1100px), (max-height:620px) {
+  .pin.compact .pn { font-size:10px }
+  .sheet .c-tab { min-height:44px }
+  #console.sheet { max-height:calc(100dvh - var(--nav-h) - var(--top-h) + 8px) }
+}
+
+.part-label { pointer-events:auto; cursor:pointer; min-height:34px }
+.part-label.chosen,.part-label:hover { color:#fff; border-color:#62e5ff; background:#095582 }
+#part-labels svg { pointer-events:none }
+#mc-anim-lbl { max-width:43ch; line-height:1.4 }
+@media(max-width:500px){
+  .mc-title { font-size:13px }
+  .part-label { padding:4px; font-size:10px }
+  body.inspect { --inspect-bottom:calc(164px + var(--safe-b)) }
+}
+
+@media(max-width:365px) {
+  .part-label { font-size:10px; gap:2px; padding:3px }
+  .part-label b { font-size:9px }
+  #mc-anim-lbl { font-size:10px }
+  .mc-title { font-size:12px }
+}
+#mobile-tools .tool-row { min-width:0 }
+@media(max-width:1100px),(max-height:620px){ #topbar>.tool-row { display:none } }
+
 </style>
 </head>
 <body class="theme-light">
-<div id="stage"></div>
+<div id="stage">
+  <div id="part-labels"></div>
+  <svg id="pin-leaders" aria-hidden="true"></svg>
+</div>
+<button id="sheet-shade" aria-label="收起面板" onclick="showSheet('')"></button>
+<div id="mobile-tools" class="mobile-only"></div>
+<nav id="mobile-nav" class="mobile-only" aria-label="演示工具">
+  <button data-sheet="console" onclick="showSheet('console')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h4m4 0h10 M9 4v4h4V4zM15 10v4h4v-4zM7 16v4h4v-4z"/></svg>工况</button>
+  <button data-sheet="oled" onclick="showSheet('oled')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM7 21h10M12 17v4M6 11h3l2-4 3 7 2-3h2"/></svg>硬件</button>
+  <button data-sheet="algo" onclick="showSheet('algo')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5V3H5l8 9-8 9h14v-3"/></svg>算法</button>
+  <button data-sheet="voice" onclick="showSheet('voice')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6"/></svg>对话</button>
+  <button data-sheet="tools" onclick="showSheet('tools')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6"/></svg>工具</button>
+</nav>
 
 <!-- CLICKABLE 3D MODULE CALLOUT PINS -->
 <div id="callout-layer">
@@ -728,19 +995,24 @@
       <div class="brand-t">基于STM32的矿区汽车胎压与温度异常追踪溯源系统 · 模拟装置</div>
       <div class="brand-s">STM32F103C8T6 · 复杂矿区工况 · 实时语音交互 · 模块算法精确推演</div>
     </div>
+    <b class="mobile-only">矿卡胎压监测</b>
+  </div>
+  <div class="mobile-only mobile-actions">
+    <button onclick="togglePhoneSms()" id="mobile-sms">主管监控</button>
+    <button onclick="toggleMountDemo()" id="mobile-mount">轮端拆解</button>
   </div>
 
   <div class="spot-bar">
-    <button class="spot-btn active" id="sp-0" onclick="focusInnovation(0)">露天矿区总览</button>
-    <button class="spot-btn" id="sp-1" onclick="focusInnovation(1)">① 滤波自检</button>
-    <button class="spot-btn" id="sp-2" onclick="focusInnovation(2)">② 主动降速</button>
-    <button class="spot-btn" id="sp-3" onclick="focusInnovation(3)">③ 矿井4G补盲</button>
-    <button class="spot-btn" id="sp-4" onclick="focusInnovation(4)">④ AI语音对话</button>
+    <button data-short="矿区总览" class="spot-btn active" id="sp-0" onclick="focusInnovation(0)">露天矿区总览</button>
+    <button data-short="滤波自检" class="spot-btn" id="sp-1" onclick="focusInnovation(1)">① 滤波自检</button>
+    <button data-short="主动降速" class="spot-btn" id="sp-2" onclick="focusInnovation(2)">② 主动降速</button>
+    <button data-short="井下 4G" class="spot-btn" id="sp-3" onclick="focusInnovation(3)">③ 矿井4G补盲</button>
+    <button data-short="AI 对话" class="spot-btn" id="sp-4" onclick="focusInnovation(4)">④ AI语音对话</button>
   </div>
 
   <div class="tool-row">
     <button class="tbtn algo-btn" onclick="openAlgoModal(0)">📐 模块算法</button>
-    <button class="tbtn" id="btn-mount" onclick="toggleMountDemo()" style="border-color:rgba(220,38,38,0.55);color:#dc2626;font-weight:700;">🔧 轮端快拆建模</button>
+    <button class="tbtn" id="btn-mount" onclick="toggleMountDemo()">轮端 3D 拆解</button>
     <button class="tbtn" id="btn-sms" onclick="togglePhoneSms()">📱 主管监控<span class="sms-badge-dot" id="sms-cnt" style="display:none">0</span></button>
     <button class="tbtn theme-btn" id="btn-theme" onclick="cycleTheme()">主题: ☀浅白</button>
     <button class="tbtn on" id="btn-xray" onclick="toggleXray()">胎腔透视</button>
@@ -753,7 +1025,7 @@
 <!-- CENTER STATUS & NEGOTIATION OVERLAY -->
 <div id="center-hud">
   <div id="status-pill" class="status-pill">露天矿区重载巡航 · 点击任意 3D 模块标签可查看严谨数学算法推演与实时数值代入</div>
-  <div class="sig-legend"><span><i class="sig-dot" style="background:#0284c7"></i>四轮无线节点(433MHz/BLE) ──▶ 驾驶舱STM32</span><span><i class="sig-dot" style="background:#f97316"></i>STM32主控 ──▶ AO3400A降速执行</span><span><i class="sig-dot" style="background:#10b981"></i>STM32 ◄──▶ HC-08蓝牙 / Air780E 4G主管</span></div>
+  <div class="sig-legend"><span><i class="sig-dot" style="background:#0284c7"></i><span>四轮无线节点 (433MHz/BLE) → 驾驶舱 STM32</span><b>轮端上报</b></span><span><i class="sig-dot" style="background:#f97316"></i><span>STM32 → AO3400A 降速执行</span><b>降速控制</b></span><span><i class="sig-dot" style="background:#10b981"></i><span>STM32 ↔ HC-08 蓝牙 / Air780E 4G</span><b>蓝牙 / 4G</b></span></div>
   <div id="neg-card">
     <div class="neg-h"><span>人机协商：即将自动平滑降速至 16 km/h 跛行</span><span id="neg-sec">10.0 s</span></div>
     <div class="neg-tr"><div id="neg-fl" class="neg-fl"></div></div>
@@ -767,21 +1039,22 @@
 <!-- INTERACTIVE 3D WHEEL QUICK-RELEASE MOUNTING DEMO OVERLAY -->
 <div id="mount-card">
   <div class="mc-hdr">
-    <span class="mc-title">🔧 矿卡轮端 3D 实车建模：外置金属气门延长管 + 30 秒免扒胎快拆演示</span>
-    <button class="ph-x" onclick="toggleMountDemo(false)">✕</button>
+    <div><div class="mc-title">右前轮 · 压温采集器概念结构</div>
+    <div id="mc-anim-lbl" role="status"></div></div>
+    <button class="mc-btn sec" onclick="toggleMountDemo(false)">返回矿车</button>
   </div>
-  <div class="mc-grid">
-    <div><b>① 轮毂凹槽金属气门延长管：</b>矿卡钢圈凹槽本身伸出金属打气延长管，无需钻孔、不穿轮胎内腔。</div>
-    <div><b>② 外置快拆无线节点（拧瓶盖式）：</b>铜六角螺母直旋延长管气嘴，<b style="color:#dc2626">免扒数吨大胎、不用放气，30 秒换电池/探头</b>。</div>
-    <div><b>③ 螺栓快拆钢制防飞石护罩：</b>多孔加厚钢罩包裹传感器与气门嘴，抵御矿道碎石飞溅撞击。</div>
-    <div><b>④ 桌面原型 vs 实车部署：</b>桌面 V2 板插 Type-C 5V 验证核心算法；实车四轮无线节点上传至驾驶舱<b>车载 5V 持续供电</b>主控。</div>
-  </div>
+  <div class="mc-track" aria-hidden="true"><i></i></div>
   <div class="mc-foot">
-    <span style="font-size:10.8px;color:var(--sub);" id="mc-anim-lbl">当前状态：护罩展开 + 无线节点自动旋拧拆装演示中（可左键拖拽 360° 观察）</span>
-    <div style="display:flex;gap:6px;">
-      <button class="mc-btn" id="btn-mc-exp" onclick="toggleMountExplode()">🔄 切换 拆开/装回</button>
-      <button class="mc-btn sec" onclick="toggleMountDemo(false)">↩ 返回矿卡行车</button>
-    </div>
+    <button class="mc-btn" id="btn-mc-exp" onclick="toggleMountExplode()">一键拆分</button>
+    <button class="mc-btn sec" id="btn-mc-auto" onclick="toggleMountAuto()" aria-pressed="false">自动演示</button>
+    <button class="mc-btn sec" onclick="resetMountView()">视角复位</button>
+    <button class="mc-btn sec" id="btn-mc-note" aria-expanded="false" aria-controls="mount-note" onclick="toggleMountNote()">安装说明</button>
+  </div>
+  <div class="mc-grid" id="mount-note" hidden>
+    <div><b>轮端安装</b>　无线采集器通过铜六角接头旋在金属气门延长管上，置于轮辋内凹保护槽。外侧多孔钢罩用螺栓固定，便于免扒胎维护。</div>
+    <div><b>数据路径</b>　轮端节点采集胎压和温度，经 433.92 MHz 或 BLE 无线上传至驾驶舱 STM32。轮端与驾驶舱之间无需跨轮旋转线缆。</div>
+    <div><b>桌面原型</b>　XGZP6847A 经分压接入 PA0，DS18B20 接入 PB1。V2 通过 AO3400A 驱动 5 V 风扇模拟车轮。</div>
+    <div>本图用于讲解概念设计，拆分时放大了内部零件。30 秒快拆是设计目标，实际维护时间与结构尺寸需实物验证。</div>
   </div>
 </div>
 
@@ -1113,7 +1386,7 @@
     decelMode: 'NORMAL', countdown: 10.0,
     env: 'OUTDOOR',
     xray: true, showPins: true, hudHidden: false,
-    mountDemo: false, mountAutoExplode: true, mountExplodeVal: 0,
+    mountDemo: false, mountAutoExplode: false, mountExplodeVal: 0,
     ttsOn: true, contMic: false, inCall: false, callPhase: 'idle', aiBusy: false, aiReqSeq: 0,
     micActive: false, speakingNow: false, speakWatchdog: null, speakStartTs: 0, speakEndTs: 0,
     lastSpokenText: '', lastSpokenTs: 0, echoMuteUntil: 0,
@@ -1246,19 +1519,17 @@
   scene.fog = new THREE.FogExp2(0xd9cbb8, 0.0135);
 
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 180);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = .92;
   stage.appendChild(renderer.domElement);
 
   (function buildEnvMap() {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const es = new THREE.Scene();
-    es.background = new THREE.Color(0xb8a898);
+    es.background = new THREE.Color(0x74695f);
     const s1 = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), new THREE.MeshBasicMaterial({ color: 0xfff8eb, side: THREE.DoubleSide }));
     s1.position.set(0, 10, 0); s1.rotation.x = Math.PI / 2;
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 5), new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide }));
@@ -1295,11 +1566,12 @@
   const keyLight = new THREE.DirectionalLight(0xfff7e6, 1.95);
   keyLight.position.set(12, 18, 14);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  const shadowSize = window.innerWidth <= 1100 ? 1024 : 2048;
+  keyLight.shadow.mapSize.set(shadowSize,shadowSize);
   keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 52;
   keyLight.shadow.camera.left = -12; keyLight.shadow.camera.right = 12;
   keyLight.shadow.camera.top = 12; keyLight.shadow.camera.bottom = -12;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.bias = -0.00028;
   scene.add(keyLight);
   const rimCyan = new THREE.DirectionalLight(0x93c5fd, 0.58);
   rimCyan.position.set(-12, 7, -10);
@@ -1832,14 +2104,39 @@
 
   const truck = new THREE.Group(); scene.add(truck);
   const catTex = makeCatSteelTex();
-  const mYellow = new THREE.MeshStandardMaterial({ map: catTex, color: 0xfbb924, metalness: 0.34, roughness: 0.38 });
-  const mYellowD = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.32, roughness: 0.44 });
+  const mYellow = new THREE.MeshStandardMaterial({ map: catTex, color: 0xffbb32, metalness: 0.22, roughness: 0.38 });
+  const mYellowD = new THREE.MeshStandardMaterial({ color: 0x9f4608, metalness: 0.32, roughness: 0.44 });
   const mSteel  = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.76, roughness: 0.32 });
   const mDeck   = new THREE.MeshStandardMaterial({ map: makeDiamondPlateTex(), metalness: 0.72, roughness: 0.36 });
-  const mChrome = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.96, roughness: 0.12 });
+  const mChrome = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.8, roughness: 0.29 });
   const mDark   = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.48, roughness: 0.52 });
   const mBrake  = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.25 });
 
+  function boxPart(parent,mat,w,h,d,x,y,z) {
+    const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    obj.position.set(x,y,z); obj.receiveShadow=true;
+    parent.add(obj); return obj;
+  }
+  // One draw call for each family of rigid parts.
+  function instances(parent,geo,mat,count,pose) {
+    const batch=new THREE.InstancedMesh(geo,mat,count), dummy=new THREE.Object3D();
+    for(let i=0;i<count;i++){
+      pose(dummy,i); dummy.updateMatrix(); batch.setMatrixAt(i,dummy.matrix);
+    }
+    batch.receiveShadow=true; parent.add(batch); return batch;
+  }
+  const graphite = new THREE.MeshStandardMaterial({color:0x111926,metalness:.42,roughness:.68});
+  const safetyWhite = new THREE.MeshStandardMaterial({color:0xf5f1dc,roughness:.4});
+  function stripeMaterial() {
+    const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=32;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#f7af19';ctx.fillRect(0,0,512,32);ctx.fillStyle='#151e28';
+    for(let x=-64;x<512;x+=64){
+      ctx.beginPath();ctx.moveTo(x,32);ctx.lineTo(x+24,0);ctx.lineTo(x+55,0);ctx.lineTo(x+31,32);ctx.fill();
+    }
+    return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas),toneMapped:false});
+  }
+  const stripeMat=stripeMaterial();
   // Soft Ground Ambient-Occlusion Contact Shadow under Chassis & All 4 Tires (Instant Realism!)
   const aoMat = new THREE.MeshBasicMaterial({ map: makeAoShadowTex(), transparent: true, depthWrite: false });
   const bodyShadow = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.6), aoMat);
@@ -1858,15 +2155,15 @@
     const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.2, 16), mSteel);
     ax.rotation.z = Math.PI / 2; ax.position.set(0, 1.06, z); truck.add(ax);
   });
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(3.08, 0.48, 0.58), mDeck); bumper.position.set(0, 1.02, 3.38); bumper.castShadow = true;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.15, 1.88), mDeck); deck.position.set(0, 1.86, 2.55); deck.castShadow = true;
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(3.08, 0.48, 0.38), mDeck); bumper.position.set(0, 1.02, 3.48); bumper.castShadow = true;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.15, 1.88), mDeck); deck.position.set(0, 1.86, 2.55); deck.castShadow = true;
   truck.add(bumper, deck);
 
   const hSh = new THREE.Shape();
   hSh.moveTo(0, 0); hSh.lineTo(1.85, 0); hSh.lineTo(1.65, 0.95); hSh.lineTo(0, 1.08); hSh.closePath();
-  const hGeo = new THREE.ExtrudeGeometry(hSh, { depth: 2.65, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
+  const hGeo = new THREE.ExtrudeGeometry(hSh, { depth: 2.30, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
   hGeo.rotateY(-Math.PI / 2);
-  const hood = new THREE.Mesh(hGeo, mYellow); hood.position.set(1.32, 1.88, 1.50); hood.castShadow = true; truck.add(hood);
+  const hood = new THREE.Mesh(hGeo, mYellow); hood.position.set(1.15, 1.88, 1.50); hood.castShadow = true; truck.add(hood);
 
   const grille = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.72, 0.10), mDark); grille.position.set(0, 2.34, 3.30); truck.add(grille);
   for (let k = -3; k <= 3; k++) {
@@ -1882,7 +2179,7 @@
 
   // TRANSPARENT ARMORED CAB + 3D DRIVER + VISIBLE STM32 MASTER CONTROL MODULE INSIDE!
   const cabGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xdbeafe, metalness: 0.15, roughness: 0.08, transparent: true, opacity: 0.24, side: THREE.DoubleSide
+    color: 0x23506b, metalness: 0.15, roughness: 0.08, transparent: true, opacity: 0.38, depthWrite:false, side: THREE.DoubleSide
   });
   const cabShell = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.32, 1.72), cabGlassMat);
   cabShell.position.set(-0.76, 3.52, 2.08);
@@ -1940,31 +2237,42 @@
   cabMcuGroup.add(dashBase, dashCluster, mcuPcb, mcuChip, mcuRelay, mcuBuz, cabOled, cabMcuLight);
   truck.add(cabMcuGroup);
 
-  // Glowing Wireless Telemetry Link Arc from Wheel Sensor Pod -> Cab STM32 Master Module
-  const linkCurve = new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(2.22, 1.68, 2.84),
-    new THREE.Vector3(1.55, 2.95, 3.35),
-    new THREE.Vector3(-0.34, 3.44, 2.58)
-  );
-  // A) UPLINK: Hero Wheel Wireless Node (433.92MHz/BLE) ──▶ Cab STM32 Master (directional glowing cone arrows!)
-  const linkTubeMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.58 });
-  const linkTube = new THREE.Mesh(new THREE.TubeGeometry(linkCurve, 28, 0.024, 8, false), linkTubeMat);
-  const arrowGeo = new THREE.ConeGeometry(0.085, 0.24, 10);
-  arrowGeo.rotateX(Math.PI / 2); // point along +Z for lookAt()
-  const linkPulse = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-  const linkPulse2 = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
-  truck.add(linkTube, linkPulse, linkPulse2);
-
-  // B) DOWNLINK CONTROL: Cab STM32 Master ──(PB0 TIM3 PWM)──▶ AO3400A N-MOS Wheel Actuator (orange/red arrow flying DOWN!)
-  const ctrlCurve = new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(-0.34, 3.36, 2.58),
-    new THREE.Vector3(0.95, 2.05, 3.05),
-    new THREE.Vector3(1.88, 0.92, 2.28)
-  );
-  const ctrlTubeMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.42 });
-  const ctrlTube = new THREE.Mesh(new THREE.TubeGeometry(ctrlCurve, 24, 0.020, 8, false), ctrlTubeMat);
-  const ctrlPulse = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: 0xfb923c }));
-  truck.add(ctrlTube, ctrlPulse);
+  // All links share the same arc-length parameter for the packet, arrow and fading trail.
+  const packetHead=new THREE.ConeGeometry(.072,.18,10);
+  packetHead.rotateX(Math.PI/2);
+  const alongZ=new THREE.Vector3(0,0,1), tangent=new THREE.Vector3();
+  function signalPath(points,phase,secondary=false) {
+    const path=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+    const mat=new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false,
+      uniforms:{uPhase:{value:phase},uColor:{value:new THREE.Color()},uBase:{value:secondary? .21:.61}},
+      vertexShader:`varying float u;
+        void main(){ u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader:`uniform vec3 uColor; uniform float uPhase,uBase; varying float u;
+        void main(){
+          float tail=1.0-smoothstep(0.,.22,fract(uPhase-u));
+          gl_FragColor=vec4(mix(uColor,vec3(1.),tail*tail*.95),mix(uBase,1.,tail));
+        }`
+    });
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(path,56,secondary? .012:.021,7,false),mat);
+    const head=new THREE.Mesh(packetHead,new THREE.MeshBasicMaterial({toneMapped:false,transparent:true,depthWrite:false}));
+    truck.add(tube,head);
+    return {path,head,mat,phase,secondary};
+  }
+  function tickPath(link,dt,speed,color) {
+    const {path,head,mat,secondary}=link;
+    link.phase=(link.phase+dt*speed)%1;
+    const f=link.phase, size=(secondary? .72:1)*Math.min(1,f*12,(1-f)*12);
+    mat.uniforms.uPhase.value=f;
+    mat.uniforms.uColor.value.setRGB((color>>16)/255,((color>>8)&255)/255,(color&255)/255);
+    head.material.color.setHex(color); head.material.opacity=secondary? .78:1;
+    head.scale.setScalar(size);
+    path.getPointAt(f,head.position);
+    path.getTangentAt(f,tangent);head.quaternion.setFromUnitVectors(alongZ,tangent);
+  }
+  const receiver=[-.34,3.44,2.58];
+  const uplink=signalPath([[2.19,.742,1.89],[2.76,1.32,2.41],[2.61,2.59,2.94],[1.42,3.42,3.42],[.22,3.5,3.28],receiver],.08);
+  const downlink=signalPath([receiver,[-.16,3.22,3.35],[1.08,2.94,3.91],[2.23,2.03,3.62],[2.25,.92,2.34]],.65);
 
   // C) 4G REMOTE SUPERVISOR UPLINK: Cab Roof Air780E Antenna ──(4G PDU SMS)──▶ Remote Supervisor Big Screen!
   const tx4gRings = [];
@@ -1993,10 +2301,10 @@
   });
 
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2563eb, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 });
-  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.28, 18), beaconMat); beacon.position.set(-0.76, 4.35, 2.15);
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.28, 18), beaconMat); beacon.position.set(-0.76, 4.66, 2.15);
   const beaconGlow = new THREE.PointLight(0x3b82f6, 0, 10); beaconGlow.position.set(-0.76, 4.65, 2.15);
   const gpsPuck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.2, roughness: 0.3 }));
-  gpsPuck.position.set(0.42, 4.46, 2.35); truck.add(beacon, beaconGlow, gpsPuck);
+  gpsPuck.position.set(0.42, 4.56, 2.35); truck.add(beacon, beaconGlow, gpsPuck);
 
   // =========================================================================
   // HIGH-DETAIL INDUSTRIAL MINING HAUL TRUCK UPGRADE (CAT-CLASS DETAILS)
@@ -2015,12 +2323,12 @@
   const bedDecalMat = new THREE.MeshStandardMaterial({ map: makeBedDecalTex(), roughness: 0.42, metalness: 0.25 });
 
   // 1) Front Heavy Bumper Hazard Chevron Strip + Twin Red Tow Hooks + Amber Marker Lights
-  const bumperStrip = new THREE.Mesh(new THREE.BoxGeometry(3.08, 0.16, 0.06), hazMat);
-  bumperStrip.position.set(0, 0.92, 3.66); truck.add(bumperStrip);
+  const bumperStrip = new THREE.Mesh(new THREE.BoxGeometry(3.08, 0.16, 0.06), stripeMat);
+  bumperStrip.position.set(0, 0.92, 3.69); truck.add(bumperStrip);
   const hookMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.55, roughness: 0.3 });
   [-0.78, 0.78].forEach(hx => {
     const hk = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.036, 8, 16), hookMat);
-    hk.position.set(hx, 0.96, 3.68); hk.rotation.y = Math.PI / 2; truck.add(hk);
+    hk.position.set(hx, 0.96, 3.75); hk.rotation.y = .25; truck.add(hk);
   });
   const amberLampMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.8 });
   [-1.52, 1.52].forEach(mx => {
@@ -2032,22 +2340,22 @@
   const ladderGroup = new THREE.Group();
   [-0.18, 0.18].forEach(ox => {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.95, 0.06), mYellow);
-    rail.position.set(0.32 + ox, 1.52, 3.56); rail.rotation.z = 0.56;
+    rail.position.set(0.32 + ox, 1.56, 3.82); rail.rotation.z = 0.56;
     ladderGroup.add(rail);
   });
   for (let st = 0; st < 7; st++) {
     const f = st / 6;
     const rung = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.10), mChrome);
-    rung.position.set(0.82 - f * 1.02, 0.74 + f * 1.48, 3.58);
+    rung.position.set(0.82 - f * 1.02, 0.74 + f * 1.48, 3.83);
     ladderGroup.add(rung);
   }
   // Vertical side safety rails along upper deck
   [-1.56, 1.56].forEach(sx => {
     const sTop = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.82, 8), mYellow);
-    sTop.rotation.x = Math.PI / 2; sTop.position.set(sx, 2.52, 2.52); truck.add(sTop);
+    sTop.rotation.x = Math.PI / 2; sTop.position.set(sx, 2.94, 2.52); truck.add(sTop);
     for (let pz of [1.66, 2.52, 3.38]) {
       const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.68, 8), mYellow);
-      sp.position.set(sx, 2.20, pz); truck.add(sp);
+      sp.position.set(sx, 2.60, pz); truck.add(sp);
     }
   });
   truck.add(ladderGroup);
@@ -2061,8 +2369,8 @@
     truck.add(can, cap);
   });
   // Diesel Fuel Tank (Left Side between front & rear axles) + Chrome Straps
-  const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.88, 18), mSteel);
-  fuelTank.rotation.x = Math.PI / 2; fuelTank.position.set(-1.38, 1.12, 0.10);
+  const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.57, 18), mSteel);
+  fuelTank.rotation.x = Math.PI / 2; fuelTank.position.set(-1.38, 1.12, 0.08);
   truck.add(fuelTank);
   [-0.52, 0.10, 0.72].forEach(fz => {
     const strap = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.024, 8, 24), mChrome);
@@ -2078,9 +2386,9 @@
   // 4) Heavy Nitrogen-Oil Suspension Struts & Steel Rock Mudguards above Front Wheels
   [-1.32, 1.32].forEach(sx => {
     const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.85, 12), mChrome);
-    strut.position.set(sx, 1.56, 2.08);
+    strut.position.set(sx*.81, 1.56, 2.08);
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 1.85), mDark);
-    guard.position.set(sx * 1.18, 2.26, 2.08);
+    guard.position.set(sx * 1.18, 2.38, 2.08);
     truck.add(strut, guard);
   });
 
@@ -2092,24 +2400,39 @@
     mir.position.set(mx + (mx < -0.5 ? -0.12 : 0.12), 3.68, 2.86);
     truck.add(arm, mir);
   });
-  [-1.76, 1.76].forEach(dx => {
+  [-1.847, 1.847].forEach(dx => {
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.54), bedDecalMat);
     plate.rotation.y = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
-    plate.position.set(dx, 2.74, -1.15);
+    plate.position.set(dx, 2.98, -1.15);
     truck.add(plate);
   });
 
-  // Heavy Mining Dump Bed + Iconic Overhanging ROPS Cab-Guard Canopy + Ore Load + Rear Mudflaps!
-  const bSh = new THREE.Shape();
-  bSh.moveTo(-2.55, 0.35); bSh.lineTo(1.95, 0.00); bSh.lineTo(2.05, 1.65);
-  bSh.lineTo(2.48, 1.98); bSh.lineTo(2.48, 2.16); bSh.lineTo(1.85, 1.98); bSh.lineTo(-2.65, 1.68); bSh.closePath();
-  const bGeo = new THREE.ExtrudeGeometry(bSh, { depth: 3.32, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 });
-  bGeo.rotateY(-Math.PI / 2);
-  const bed = new THREE.Mesh(bGeo, mYellow); bed.position.set(1.66, 1.82, -0.78); bed.castShadow = true; truck.add(bed);
+  // Open haul body. Keep even the lower rails above the swept rear tyre.
+  const bedFloor=boxPart(truck,mYellowD,3.38,.16,4.26,0,2.36,-1.29);
+  bedFloor.castShadow=true;
+  boxPart(truck,mSteel,2.02,.26,3.94,0,2.17,-1.32);
+  boxPart(truck,mYellow,3.34,1.65,.15,0,3.19,.84);
+  boxPart(truck,mYellow,3.34,1.22,.15,0,2.97,-3.42);
+  boxPart(truck,mYellowD,3.56,.11,.21,0,3.61,-3.42);
+  for(const side of [-1,1]){
+    const wall=boxPart(truck,mYellow,.16,1.26,4.32,side*1.64,2.98,-1.29);
+    wall.castShadow=true;
+    for(const y of [2.39,3.61]) boxPart(truck,mYellowD,.23,.1,4.5,side*1.69,y,-1.29);
+    instances(truck,new THREE.BoxGeometry(.096,1.14,.105),mYellowD,7,(o,i)=>{
+      o.position.set(side*1.762,3,-3.33+i*.68); o.rotation.x=.13;
+    });
+    boxPart(truck,graphite,.04,.61,1.84,side*1.824,2.98,-1.15);
+    for(const z of [-3.13,-2.47,.29]) boxPart(truck,safetyWhite,.012,.054,.32,side*1.81,2.405,z);
+    boxPart(truck,mDark,.94,.91,.072,side*1.7,.93,-3.22);
+    boxPart(truck,mSteel,.98,.11,.14,side*1.7,1.41,-3.22);
+    boxPart(truck,graphite,.88,.13,1.77,side*1.57,2.44,2.11);
+    boxPart(truck,mYellow,.075,.18,1.93,side*2.015,2.42,2.1);
+    for(const z of [-.36,.49]) boxPart(truck,mChrome,.07,.78,.09,side*1.67,1.14,z);
+  }
   // Overhanging Steel ROPS Cab-Guard Canopy shielding the transparent cab from falling ore!
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.38, 0.14, 1.85), mYellow);
   canopy.position.set(0, 4.44, 2.12); canopy.rotation.x = 0.06; canopy.castShadow = true;
-  const canopyLip = new THREE.Mesh(new THREE.BoxGeometry(3.40, 0.16, 0.08), hazMat);
+  const canopyLip = new THREE.Mesh(new THREE.BoxGeometry(3.40, 0.16, 0.08), stripeMat);
   canopyLip.position.set(0, 4.38, 3.05);
   [-1.48, 1.48].forEach(gx => {
     const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.95), mYellowD);
@@ -2119,25 +2442,38 @@
     truck.add(gusset, workLight);
   });
   truck.add(canopy, canopyLip);
-  // Crushed ore load heaped inside the dump bed!
-  for (let r = 0; r < 14; r++) {
-    const ore = new THREE.Mesh(boulderGeo, oreHeapMat);
-    const sc = 0.68 + (r % 3) * 0.22;
-    ore.scale.set(sc * 1.4, sc * 0.75, sc * 1.3);
-    ore.position.set(((r % 3) - 1) * 0.85, 3.45 + (r % 2) * 0.30, -2.55 + (r / 13) * 3.15);
-    ore.rotation.set(r, r * 0.7, 0.3);
-    truck.add(ore);
-  }
-  // Vertical & Horizontal Reinforced Steel Dump-Bed Stiffener Ribs
-  for (let z = -3.10; z <= 0.80; z += 0.78) {
-    const rb = new THREE.Mesh(new THREE.BoxGeometry(3.52, 1.36, 0.15), mYellowD); rb.position.set(0, 2.75, z); truck.add(rb);
-  }
-  [-1.74, 1.74].forEach(sx => {
-    const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 4.25), mYellowD); railTop.position.set(sx, 3.48, -1.15);
-    const railBot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 4.10), mYellowD); railBot.position.set(sx, 2.08, -1.15);
-    const mudflap = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.65, 0.06), mDark); mudflap.position.set(sx * 0.96, 0.78, -3.18);
-    truck.add(railTop, railBot, mudflap);
+  // Bound each rotated stone by its largest radius inside all four walls.
+  boxPart(truck,oreHeapMat,3.09,.82,4.08,0,2.84,-1.29);
+  [0x42362f,0x625446,0x796552,0x514840].forEach((color,tint)=>{
+    const mat=new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true});
+    const oreBatch=instances(truck,boulderGeo,mat,19,(o,i)=>{
+      const n=i*4+tint, upper=n>=56, col=upper?(n-56)%4:n%7, row=upper?Math.floor((n-56)/4):Math.floor(n/7);
+      const x=(col-(upper?1.5:3))*(upper ? .48 : .40);
+      const z=-1.29+(row-(upper?2:3.5))*(upper ? .57 : .49);
+      const r=Math.min(.34+.067*Math.cos(n*12.54),1.54-Math.abs(x),1.99-Math.abs(z+1.29));
+      o.scale.set(r/.65,r*(.9+.1*Math.sin(n))/.65,r/.65);
+      o.rotation.set(n*.76,n*.45,n);
+      const mound=1-Math.min(1,Math.hypot(x/1.55,(z+1.29)/2));
+      o.position.set(x,3.28+.37*mound+(upper ? .28 : 0)+.046*Math.sin(n*6.8),z);
+    });
+    oreBatch.castShadow=true;
   });
+  // Window seals, split screen and lamp housings.
+  for(const y of [3.04,4.08]) {
+    boxPart(truck,graphite,1.59,.065,.07,-.76,y,2.95);
+    boxPart(truck,graphite,.07,.065,1.67,.025,y,2.12);
+  }
+  boxPart(truck,graphite,.046,1.04,.06,-.77,3.56,2.95);
+  boxPart(truck,graphite,.06,1.04,.056,.025,3.56,2.19);
+  boxPart(truck,mSteel,1.56,.12,.24,-.76,4.14,3.03);
+  for(const side of [-1,1]){
+    boxPart(truck,graphite,.57,.27,.14,side*1.12,1.35,3.57);
+    boxPart(truck,amberLampMat,.08,.115,.062,side*1.36,1.36,3.65);
+    boxPart(truck,mSteel,.025,.18,.04,side*1.12,1.33,3.69);
+    boxPart(truck,mDark,.16,.14,.14,side*1.59,4.41,3.08);
+    boxPart(truck,amberLampMat,.09,.08,.04,side*1.59,4.41,3.16);
+  }
+  hood.receiveShadow=chassis.receiveShadow=true;
   // Articulated Twin 3-Stage Chrome Hydraulic Hoist Cylinders
   [-0.85, 0.85].forEach(x => {
     const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.145, 0.85, 14), mSteel); c1.position.set(x, 1.48, -0.20); c1.rotation.x = 0.25;
@@ -2149,6 +2485,7 @@
   });
 
   // Wheels + Hero Cutaway Tire + Realistic Quick-Release External Valve-Extension Assembly!
+
   function makePerfSteelTex() {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const g = c.getContext('2d');
@@ -2166,7 +2503,7 @@
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: 0.88, roughness: 0.22 });
   const swTex = makeSidewallTex(), wheels = [];
   let heroWheelRoot, heroTireShellMat, heroInnerAirMat, heroRotorMat, heroGlowRing, sensorLedMat, probeCable, airParticles;
-  let quickSensorGroup = null, rockShroudGroup = null;
+  let mountRoot, quickSensorGroup, rockShroudGroup;
   const airAngles = [], rfRings = [];
   const tirePts = [
     new THREE.Vector2(0.56, -0.34), new THREE.Vector2(0.84, -0.44), new THREE.Vector2(1.00, -0.36),
@@ -2174,7 +2511,7 @@
     new THREE.Vector2(0.84,  0.44), new THREE.Vector2(0.56,  0.34)
   ];
   const tireLatheGeo = new THREE.LatheGeometry(tirePts, 48); tireLatheGeo.rotateZ(Math.PI / 2);
-  const lugGeo = new THREE.BoxGeometry(0.36, 0.085, 0.16);
+  const lugGeo = new THREE.BoxGeometry(0.38, 0.136, 0.064);
 
   function buildMiningWheel(x, y, z, isHero) {
     const root = new THREE.Group(); root.position.set(x, y, z);
@@ -2190,12 +2527,13 @@
       const d = new THREE.Mesh(swGeo, swMat); d.rotation.y = (ox > 0) ? Math.PI/2 : -Math.PI/2; d.position.x = ox; spin.add(d);
     });
     const lugMat = new THREE.MeshStandardMaterial({ color: 0x11151c, roughness: 0.88, metalness: 0.08 });
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2, side = (i % 2 === 0) ? 1 : -1;
-      const lug = new THREE.Mesh(lugGeo, lugMat);
-      lug.position.set(side * 0.19, Math.sin(a) * 1.045, Math.cos(a) * 1.045);
-      lug.rotation.x = -a; lug.rotation.y = side * 0.34; spin.add(lug);
-    }
+    // Paired chevrons. The short edge stays radial as the wheel turns.
+    const treads=instances(spin,lugGeo,lugMat,64,(o,i)=>{
+      const side=i%2===0?1:-1, angle=(Math.floor(i/2)+side*.09)*Math.PI/16;
+      o.position.set(side*.195,Math.sin(angle)*1.043,Math.cos(angle)*1.043);
+      o.rotation.set(-angle,0,side*.28,'XYZ');
+    });
+    treads.castShadow=true;
     // Stepped Concave Heavy-Duty Mining Steel Rim + Bolted Planetary Final-Drive Hub (Matches Slide 08 CAD!)
     const rimOuterLip = new THREE.Mesh(new THREE.TorusGeometry(0.565, 0.052, 14, 36), mYellow);
     rimOuterLip.rotation.y = Math.PI / 2; rimOuterLip.position.x = (x > 0 ? 0.36 : -0.36); spin.add(rimOuterLip);
@@ -2208,18 +2546,20 @@
     const rotorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.24, emissive: 0x000000, emissiveIntensity: 0 });
     const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.09, 32), rotorMat); rotor.rotation.z = Math.PI/2; rotor.position.x = (x>0?-0.16:0.16); spin.add(rotor);
     // Bolted Planetary Final-Drive Center Cover (16 outer lug nuts + 10 inner planetary bolts + drain plug!)
-    const hubDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.32, 0.72, 24), mYellow); hubDrum.rotation.z = Math.PI / 2; spin.add(hubDrum);
+    const hubDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.32, 0.448, 24), mYellow); hubDrum.rotation.z = Math.PI / 2; spin.add(hubDrum);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.80, 20), mSteel); cap.rotation.z = Math.PI/2; spin.add(cap);
-    for (let k = 0; k < 16; k++) {
-      const ang = (k / 16) * Math.PI * 2;
-      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.52, 6), mChrome);
-      nut.rotation.z = Math.PI/2; nut.position.set(x > 0 ? 0.14 : -0.14, Math.sin(ang)*0.41, Math.cos(ang)*0.41); spin.add(nut);
+    for (const [count,rad,size,pos] of [[16,.41,.033,.194],[10,.24,.024,.247]]) {
+      instances(spin,new THREE.CylinderGeometry(size,size,.055,6),mChrome,count,(o,i)=>{
+        const a=i*2*Math.PI/count;
+        o.rotation.z=Math.PI/2; o.position.set(Math.sign(x)*pos,Math.sin(a)*rad,Math.cos(a)*rad);
+      });
     }
-    for (let k = 0; k < 10; k++) {
-      const ang = (k / 10) * Math.PI * 2;
-      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 6), mChrome);
-      b2.rotation.z = Math.PI / 2; b2.position.set(0, Math.sin(ang)*0.24, Math.cos(ang)*0.24); spin.add(b2);
-    }
+    instances(spin,new THREE.CylinderGeometry(.028,.034,.042,12),graphite,16,(o,i)=>{
+      const a=i*Math.PI/8; o.rotation.z=Math.PI/2;
+      o.position.set(Math.sign(x)*.149,Math.sin(a)*.41,Math.cos(a)*.41);
+    });
+    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.56),aoMat);
+    shadow.rotation.x=-Math.PI/2; shadow.position.set(x,.014,z); scene.add(shadow);
     if (isHero) {
       heroWheelRoot = root; heroTireShellMat = carcassMat; heroRotorMat = rotorMat; root.userData.swMat = swMat;
       const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.34), new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.45, roughness: 0.32 }));
@@ -2230,68 +2570,92 @@
       for (let i = 0; i < 42; i++) airAngles.push({ a: Math.random()*Math.PI*2, r: 0.72+Math.random()*0.16, x: (Math.random()-0.5)*0.34, spd: 0.8+Math.random()*1.1 });
       const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
       airParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.075, transparent: true, opacity: 0.85, depthWrite: false })); root.add(airParticles);
-      heroGlowRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.028, 12, 64), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.65 }));
-      heroGlowRing.rotation.y = Math.PI/2; heroGlowRing.position.x = 0.46; root.add(heroGlowRing);
-      // REALISTIC MINING WHEEL QUICK-RELEASE EXTERNAL VALVE-EXTENSION + WIRELESS NODE + PERFORATED STEEL SHROUD!
-      // Positioned cleanly in the UPPER-FRONT recessed outer yellow rim safety channel (always crystal-clear, NEVER blocked!)
-      const mountRoot = new THREE.Group();
-      mountRoot.position.set(0.24, 0.24, 0.24);
-
-      // 1) Existing Rigid Brass/Steel Valve Extension Pipe curving out of yellow rim valve hole
-      const valveCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.02, -0.06, -0.14),
-        new THREE.Vector3( 0.08, -0.02, -0.04),
-        new THREE.Vector3( 0.20,  0.00,  0.00)
-      ]);
-      const valvePipe = new THREE.Mesh(new THREE.TubeGeometry(valveCurve, 18, 0.026, 10, false), brassMat);
-      const valveTip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.06, 12), brassMat);
-      valveTip.rotation.z = Math.PI / 2; valveTip.position.set(0.22, 0, 0);
-      mountRoot.add(valvePipe, valveTip);
-
-      // 2) Screw-On Quick-Release Wireless TPMS Sensor Pod (unscrews cleanly along +X in mountDemo!)
-      quickSensorGroup = new THREE.Group();
-      quickSensorGroup.position.set(0.26, 0, 0);
-      const hexNut = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.055, 6), brassMat);
-      hexNut.rotation.z = Math.PI / 2; hexNut.position.x = 0.02;
-      const senBody = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.14, 20), mDark);
-      senBody.rotation.z = Math.PI / 2; senBody.position.x = 0.11;
-      const senRing = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.010, 8, 24), mChrome);
-      senRing.rotation.y = Math.PI / 2; senRing.position.x = 0.175;
-      sensorLedMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 2.4 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), sensorLedMat);
-      led.position.set(0.185, 0.024, 0.012);
-      // Integrated short temperature sensing stub inside wireless pod
-      probeCable = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.09, 10),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75, metalness: 0.6 }));
-      probeCable.position.set(-0.02, -0.028, 0); probeCable.rotation.z = Math.PI / 2;
-      quickSensorGroup.add(hexNut, senBody, senRing, led, probeCable);
-      for (let r = 0; r < 3; r++) {
-        const rf = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.10, 28), new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
-        rf.rotation.y = Math.PI/2; rf.position.set(0.21, 0.02, 0); rf.userData.phase = r / 3;
-        quickSensorGroup.add(rf); rfRings.push(rf);
+      heroGlowRing = new THREE.Mesh(new THREE.TorusGeometry(1.048, 0.014, 12, 64), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.65, depthWrite:false }));
+      heroGlowRing.rotation.y = Math.PI/2; heroGlowRing.position.x = 0.474; root.add(heroGlowRing);
+      // A sectional teaching model. The valve extension stays in the recessed wheel rim.
+      mountRoot=new THREE.Group(); mountRoot.position.set(.20,-.338,-.19);root.add(mountRoot);
+      function collar(parent,mat,x,r,len,n=32,y=0,z=0) {
+        const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,n),mat);
+        mesh.rotation.z=-Math.PI/2; mesh.position.set(x,y,z);
+        mesh.receiveShadow=true; parent.add(mesh); return mesh;
       }
-      mountRoot.add(quickSensorGroup);
-
-      // 3) Bolt-On Perforated Dark-Steel Rock-Guard Shroud enclosing valve + sensor (slides open in mountDemo!)
-      rockShroudGroup = new THREE.Group();
-      rockShroudGroup.position.set(0.32, 0, 0);
-      const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.28, 0.30), perfSteelMat);
-      frontPlate.position.set(0.18, 0, 0);
-      const topFlange = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.022, 0.30), perfSteelMat);
-      topFlange.position.set(0.06, 0.14, 0);
-      const botFlange = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.022, 0.30), perfSteelMat);
-      botFlange.position.set(0.06, -0.14, 0);
-      const sideFlange = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.022), perfSteelMat);
-      sideFlange.position.set(0.06, 0, 0.15);
-      rockShroudGroup.add(frontPlate, topFlange, botFlange, sideFlange);
-      // 4 silver quick-remove hex mounting bolts on top & bottom flanges
-      [[-0.02, 0.165, -0.09], [-0.02, 0.165, 0.09], [-0.02, -0.165, -0.09], [-0.02, -0.165, 0.09]].forEach(([bx, by, bz]) => {
-        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.065, 6), mChrome);
-        bolt.position.set(bx, by, bz);
-        rockShroudGroup.add(bolt);
+      function gasket(parent,mat,x,r,thickness) {
+        const obj=new THREE.Mesh(new THREE.TorusGeometry(r,thickness,10,36),mat);
+        obj.rotation.y=Math.PI/2; obj.position.x=x; parent.add(obj); return obj;
+      }
+      const anodized=new THREE.MeshStandardMaterial({color:0x254766,metalness:.57,roughness:.38});
+      const copper=new THREE.MeshStandardMaterial({color:0xf29925,metalness:.63,roughness:.3});
+      const sealMat=new THREE.MeshStandardMaterial({color:0xed4724,roughness:.74});
+      const pipe=new THREE.CatmullRomCurve3([new THREE.Vector3(-.055,-.028,.052),new THREE.Vector3(.018,-.015,.038),new THREE.Vector3(.046,0,0)]);
+      mountRoot.add(new THREE.Mesh(new THREE.TubeGeometry(pipe,18,.013,12,false),copper));
+      const tip=collar(mountRoot,copper,.069,.017,.058);
+      for(let i=0;i<6;i++) gasket(mountRoot,brassMat,.064+i*.006,.018,.002);
+      collar(mountRoot,graphite,.099,.011,.003);
+      const pod=quickSensorGroup=new THREE.Group();mountRoot.add(pod);
+      const hex=collar(pod,brassMat,.018,.039,.036,6);
+      gasket(pod,graphite,.037,.030,.004);
+      collar(pod,copper,.046,.035,.015);
+      collar(pod,brassMat,.056,.039,.011,6);
+      gasket(pod,mSteel,.06,.038,.003);
+      const board=new THREE.Group();pod.add(board);
+      const pcb=collar(board,new THREE.MeshStandardMaterial({color:0x064328,metalness:.18,roughness:.58}),0,.056,.007,40);
+      const chip=boxPart(board,graphite,.009,.036,.034,.008,0,0);
+      for(const s of [-1,1]){
+        for(let i=0;i<5;i++){
+          boxPart(board,mChrome,.004,.003,.009,.006,-.013+i*.0065,s*.021);
+          boxPart(board,copper,.002,.002,.017,.005,s*(.026+i*.004),-.006);
+        }
+        for(let i=0;i<3;i++) boxPart(board,brassMat,.006,.008,.012,.007,-.014+i*.014,s*.036);
+      }
+      probeCable=collar(board,new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:.5}),-.013,.011,.019);
+      const cell=new THREE.Group();pod.add(cell);
+      collar(cell,mChrome,0,.050,.014,40);
+      gasket(cell,mSteel,.004,.049,.002);
+      boxPart(cell,graphite,.001,.021,.004,.0075,0,0);
+      boxPart(cell,graphite,.001,.004,.021,.0075,0,0);
+      const capGroup=new THREE.Group();pod.add(capGroup);
+      const shell=new THREE.Mesh(new THREE.CylinderGeometry(.066,.066,.058,40,1,true),graphite);
+      shell.material=new THREE.MeshStandardMaterial({color:0x101923,side:THREE.DoubleSide,roughness:.48});
+      shell.rotation.z=Math.PI/2;shell.position.x=-.029;capGroup.add(shell);
+      const lid=collar(capGroup,anodized,0,.066,.009,40);
+      gasket(capGroup,copper,-.007,.066,.003);
+      instances(capGroup,new THREE.BoxGeometry(.036,.005,.006),graphite,32,(o,i)=>{
+        const a=i*Math.PI/16;
+        o.position.set(-.034,Math.cos(a)*.066,Math.sin(a)*.066);o.rotation.x=a;
       });
-      mountRoot.add(rockShroudGroup);
-      root.add(mountRoot);
+      sensorLedMat=new THREE.MeshStandardMaterial({color:0x10b981,emissive:0x10b981,emissiveIntensity:1.9});
+      collar(capGroup,sensorLedMat,.006,.009,.005,16,.026,0);
+      for(let i=0;i<3;i++){
+        const rf=new THREE.Mesh(new THREE.RingGeometry(.076,.083,32),new THREE.MeshBasicMaterial({color:0x0284c7,side:THREE.DoubleSide,transparent:true,depthWrite:false}));
+        rf.position.x=.27; rf.rotation.y=Math.PI/2;rf.userData.phase=i/3;
+        mountRoot.add(rf);rfRings.push(rf);
+      }
+      // Three perforated steel faces and bolted feet, removed as a unit.
+      const shield=rockShroudGroup=new THREE.Group();mountRoot.add(shield);
+      const shape=new THREE.Shape();
+      shape.moveTo(-.094,-.098);shape.lineTo(.094,-.098);shape.lineTo(.094,.098);shape.lineTo(-.094,.098);shape.closePath();
+      for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++){
+        const hole=new THREE.Path();hole.absarc(z*.032,y*.032,.011,0,Math.PI*2,true);shape.holes.push(hole);
+      }
+      const steelFace=new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:4});
+      const face=new THREE.Mesh(steelFace,mChrome);face.rotation.y=Math.PI/2;face.position.x=.239;shield.add(face);
+      const bolts=[];
+      for(const s of [-1,1]){
+        const side=new THREE.Mesh(steelFace,mChrome);
+        side.rotation.x=-s*Math.PI/2;side.rotation.z=Math.PI/2;side.position.set(.143,s*.093,0);shield.add(side);
+        boxPart(shield,mSteel,.02,.193,.008,.233,0,s*.092);
+        boxPart(shield,mSteel,.018,.19,.008,.055,0,s*.092);
+        for(const z of [-.084,.084]){
+          const bolt=new THREE.Group();bolt.position.set(.242,s*.082,z);
+          collar(bolt,mSteel,.009,.012,.013,6); collar(bolt,mChrome,-.012,.006,.03);
+          shield.add(bolt);bolts.push(bolt);
+        }
+      }
+      const axis=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(.09,0,0),new THREE.Vector3(1.16,0,0)]),
+        new THREE.LineDashedMaterial({color:0x79ddff,dashSize:.024,gapSize:.016,transparent:true,opacity:.7}));
+      axis.computeLineDistances();mountRoot.add(axis);
+      Object.assign(mountRoot.userData,{board,cell,capGroup,bolts,axis,anchors:[tip,hex,face,chip,cell,lid]});
+      positionParts(0);
     }
     truck.add(root); wheels.push(spin);
   }
@@ -2310,40 +2674,27 @@
     { x: -1.72, y: 1.08, z: -1.92, side: -1 }
   ].forEach((wp, wi) => {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.18, 0.028, 12, 64),
+      new THREE.TorusGeometry(1.048, 0.014, 12, 64),
       new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.58 })
     );
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(wp.x + wp.side * 0.46, wp.y, wp.z);
+    ring.position.set(wp.x + wp.side * 0.474, wp.y, wp.z);
     truck.add(ring);
     allWheelRings.push(ring);
 
-    // Matching realistic quick-release external valve + sensor + mini steel rock-guard shroud on each of the other 3 wheels!
-    const miniPod = new THREE.Group();
-    miniPod.position.set(wp.x + wp.side * 0.44, wp.y + 0.24, wp.z + 0.24);
-    const mpPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.14, 10), brassMat);
-    mpPipe.rotation.z = Math.PI / 2; mpPipe.position.x = -wp.side * 0.06;
-    const mpSen = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.12, 16), mDark);
-    mpSen.rotation.z = Math.PI / 2; mpSen.position.x = wp.side * 0.02;
-    const mpShroud = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.20, 0.22), perfSteelMat);
-    mpShroud.position.x = wp.side * 0.11;
-    const mpLed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 2.0 }));
-    mpLed.position.set(wp.side * 0.09, 0.03, 0.02);
-    miniPod.add(mpPipe, mpSen, mpShroud, mpLed);
+    const miniPod=new THREE.Group();
+    miniPod.position.set(wp.x+wp.side*.20,wp.y-.338,wp.z-.19);
+    miniPod.rotation.y=wp.side>0?0:Math.PI;
+    const fitting=new THREE.Mesh(new THREE.CylinderGeometry(.054,.054,.21,16),brassMat);
+    fitting.rotation.z=Math.PI/2; fitting.position.x=.118;miniPod.add(fitting);
+    boxPart(miniPod,perfSteelMat,.012,.193,.188,.239,0,0);
+    for(const y of [-.095,.095]) boxPart(miniPod,perfSteelMat,.204,.01,.188,.137,y,0);
     truck.add(miniPod);
 
-    // Wireless telemetry arc from each wheel sensor pod -> Cab STM32 Master Module
-    const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(wp.x + wp.side * 0.48, wp.y + 0.55, wp.z + 0.45),
-      new THREE.Vector3(wp.x * 0.65, 2.85, (wp.z + 2.58) * 0.5),
-      new THREE.Vector3(-0.34, 3.44, 2.58)
-    );
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.015, 6, false),
-      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.34 }));
-    const pulse = new THREE.Mesh(arrowGeo,
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-    truck.add(tube, pulse);
-    auxLinks.push({ curve, pulse, phase: (wi + 1) * 0.27 });
+    const s=wp.side, z=wp.z;
+    const outside=z>0 ? [[s*2.66,2.57,2.47],[s*1.8,3.38,3.26]] :
+      [[s*2.58,2.45,z+.32],[s*2.34,3.39,.47],[s*1.90,3.72,2.48],[s*1.26,3.66,3.33]];
+    auxLinks.push(signalPath([[wp.x+s*.46,wp.y-.338,z-.19],[s*2.7,1.24,z+.03],...outside,receiver],.23*(wi+1),true));
   });
 
   // =========================================================================
@@ -2469,7 +2820,8 @@
   function applyTheme(idx) {
     S.themeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
     const th = THEMES[S.themeIdx];
-    document.body.className = th.cls;
+    document.body.classList.remove(...THEMES.map(theme => theme.cls));
+    document.body.classList.add(th.cls);
     document.getElementById('btn-theme').textContent = th.label;
     if (S.env === 'OUTDOOR') {
       skyUniforms.topColor.value.setHex(th.skyTop);
@@ -2500,30 +2852,148 @@
     tyaw: 0.68, tpitch: 0.21, tdist: 14.0, ttx: -0.20, tty: 2.30, ttz: 0.15,
     drag: false, lx: 0, ly: 0
   };
-  renderer.domElement.addEventListener('pointerdown', e => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; });
-  window.addEventListener('pointerup', () => cam.drag = false);
-  window.addEventListener('pointermove', e => {
-    if (!cam.drag) return;
-    cam.tyaw -= (e.clientX - cam.lx) * 0.006;
-    cam.tpitch = Math.max(0.05, Math.min(1.22, cam.tpitch + (e.clientY - cam.ly) * 0.005));
-    cam.lx = e.clientX; cam.ly = e.clientY;
-  });
-  renderer.domElement.addEventListener('wheel', e => {
-    e.preventDefault(); cam.tdist = Math.max(3.0, Math.min(22.0, cam.tdist + e.deltaY * 0.0055));
-  }, { passive: false });
-
-  function setCam(yaw, pitch, dist, tx, ty, tz) {
-    cam.tyaw = yaw; cam.tpitch = pitch; cam.tdist = dist; cam.ttx = tx; cam.tty = ty; cam.ttz = tz;
+  const narrow = matchMedia('(max-width:1100px), (max-height:620px)');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const $id = id => document.getElementById(id);
+  const toolsRow = document.querySelector('.tool-row');
+  const sheets = { console:$id('console'), oled:$id('oled-dock'), tools:$id('mobile-tools') };
+  function clearSheet() {
+    Object.values(sheets).forEach(el => el.classList.remove('sheet'));
+    document.querySelectorAll('[data-sheet]').forEach(el => {
+      el.classList.remove('active'); el.setAttribute('aria-expanded','false');
+    });
   }
+  function openSheet(key) {
+    if (!narrow.matches) return;
+    clearSheet();
+    if (!key) return;
+    const pane = key === 'voice' ? 'console' : key;
+    if (S.hudHidden && pane !== 'tools') togglePanels();
+    sheets[pane].classList.add('sheet');
+    const btn = document.querySelector('[data-sheet="'+key+'"]');
+    btn.classList.add('active'); btn.setAttribute('aria-expanded','true');
+    if (pane === 'console') sheets.console.querySelector('.c-body').scrollTop = 0;
+  }
+  window.showSheet = function(key) {
+    const active = document.querySelector('[data-sheet].active');
+    if (active && active.dataset.sheet === key) key = '';
+    closePhoneSms();
+    clearSheet();
+    if (key === 'algo') return openAlgoModal(0);
+    if (key === 'voice') return openVoiceDialog();
+    if (key === 'console') switchTab(0);
+    openSheet(key);
+  };
+  function arrangeTools() {
+    clearSheet();
+    (narrow.matches ? sheets.tools : $id('topbar')).appendChild(toolsRow);
+  }
+  arrangeTools();
+  narrow.addEventListener('change',arrangeTools);
+  toolsRow.addEventListener('click', e => {
+    if (narrow.matches && e.target.closest('button')) clearSheet();
+  },true);
+  window.addEventListener('keydown',e => {
+    if (e.key !== 'Escape' || $id('algo-backdrop').classList.contains('open')) return;
+    if (S.mountDemo) toggleMountDemo(false);
+    else if (narrow.matches) { clearSheet(); closePhoneSms(); }
+  });
+  const view = { w:0, h:0, x:0, y:0 };
+  function sizeView() {
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height || (r.width===view.w && r.height===view.h && r.top===view.y && r.left===view.x)) return;
+    Object.assign(view,{x:r.left,y:r.top,w:r.width,h:r.height});
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+    const dpr = Math.min(devicePixelRatio || 1,narrow.matches?1.6:2,Math.sqrt(3000000/(r.width*r.height)));
+    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    renderer.setSize(r.width,r.height,false);
+  }
+  new ResizeObserver(sizeView).observe(stage);
+  window.addEventListener('resize',sizeView);
+  sizeView();
+
+  // Time-based camera moves. Keep an interrupted transition continuous, including after a full turn.
+  let flight = null;
+  const fields = ['yaw','pitch','dist','tx','ty','tz'];
+  function easeStep(x) { x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+  function setCam(yaw,pitch,dist,tx,ty,tz,duration=920) {
+    const a = yaw-cam.yaw;
+    const values = [cam.yaw+Math.atan2(Math.sin(a),Math.cos(a)),pitch,dist,tx,ty,tz];
+    fields.forEach((key,i) => {cam['t'+key]=values[i];});
+    flight = { from:fields.map(key=>cam[key]), start:performance.now(), duration:calm.matches?1:duration };
+  }
+  function stopFlight() {
+    if (flight) fields.forEach(k=>{cam['t'+k]=cam[k];});
+    flight=null;
+  }
+  function updateView(now,elapsed) {
+    if (flight) {
+      const progress = (now-flight.start)/flight.duration;
+      const f = easeStep(progress);
+      fields.forEach((k,i)=>{cam[k]=flight.from[i]+(cam['t'+k]-flight.from[i])*f;});
+      if(progress>=1) flight=null;
+    } else {
+      const rate = calm.matches ? 1 : 1-Math.exp(-elapsed*16);
+      fields.forEach(k=>{cam[k]+=(cam['t'+k]-cam[k])*rate;});
+    }
+    const portrait = narrow.matches && view.h>view.w;
+    let ratio = Math.max(1, (S.mountDemo ? 1.16 : 1.01) / camera.aspect);
+    if (!narrow.matches && !S.mountDemo) {
+      const usable = view.w - (S.hudHidden ? 0 : 640);
+      ratio = Math.max(1, view.h * .86 / usable, (view.h / (view.h - 260)) * .78);
+    }
+    const dist = cam.dist * ratio;
+    // Orbit outside the tunnel without letting a foreground wall, arch or duct fill the lens.
+    const near = S.mountDemo ? .025 : Math.max(.07,dist-(S.env==='PIT'?4.85:5.65));
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix();}
+    const offset = (portrait && !S.mountDemo) ? .034 * dist : 0;
+    camera.position.set(cam.tx + dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),
+      cam.ty+offset + dist*Math.sin(cam.pitch),cam.tz + dist*Math.cos(cam.pitch)*Math.cos(cam.yaw));
+    camera.lookAt(cam.tx,cam.ty+offset,cam.tz);
+  }
+  const pointers = new Map(), surface=renderer.domElement;
+  const span = () => {
+    const [a,b]=pointers.values(); return Math.max(8,Math.hypot(a.x-b.x,a.y-b.y));
+  };
+  function zoomBy(factor) {
+    cam.tdist = Math.min(S.mountDemo?5:28,Math.max(S.mountDemo ? .58:2.6,cam.tdist*factor));
+  }
+  surface.addEventListener('pointerdown',e=>{
+    surface.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  });
+  surface.addEventListener('pointermove',e=>{
+    const pt=pointers.get(e.pointerId);
+    if(!pt) return;
+    stopFlight();
+    const two=pointers.size===2, oldSpan=two?span():0;
+    if(!two) {
+      cam.tyaw-=(e.clientX-pt.x)*.006;
+      cam.tpitch=Math.max(S.mountDemo?-.85:.04,Math.min(1.3,cam.tpitch+(e.clientY-pt.y)*.005));
+    }
+    pt.x=e.clientX; pt.y=e.clientY;
+    if(two) zoomBy(oldSpan/span());
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>surface.addEventListener(type,e=>pointers.delete(e.pointerId)));
+  surface.addEventListener('wheel',e=>{
+    e.preventDefault(); stopFlight(); zoomBy(Math.exp(Math.max(-.4,Math.min(.4,e.deltaY*.001))));
+  },{passive:false});
 
   window.switchTab = function(idx) {
     for (let i = 0; i < 3; i++) {
       document.getElementById('ct-' + i).classList.toggle('active', i === idx);
       document.getElementById('pane-' + i).classList.toggle('active', i === idx);
     }
+    if (idx === 1 && narrow.matches) openSheet('voice');
+    if (idx === 1 && S.mountDemo) toggleMountDemo(false);
+
   };
 
   window.focusInnovation = function(idx) {
+    if (S.mountDemo) toggleMountDemo(false);
+    clearSheet();
+    if(narrow.matches) closePhoneSms();
     for (let i = 0; i <= 4; i++) document.getElementById('sp-' + i).classList.toggle('active', i === idx);
     if (idx === 0) { switchTab(0); setEnv('OUTDOOR'); runScenario('normal', document.getElementById('sc-normal')); setCam(0.68, 0.21, 14.0, -0.20, 2.30, 0.15); }
     else if (idx === 1) { switchTab(0); setCam(1.22, 0.16, 4.2, 1.52, 1.15, 2.08); if (!S.xray) toggleXray(); injectSpike(); setTimeout(() => injectSpike(), 850); }
@@ -2532,30 +3002,163 @@
     else if (idx === 4) { switchTab(1); setCam(0.56, 0.20, 6.4, -0.50, 3.32, 2.15); execNaturalCmd('把胎温上限调到32度'); }
   };
 
-  window.toggleMountDemo = function(force) {
-    S.mountDemo = (typeof force === 'boolean') ? force : !S.mountDemo;
-    document.getElementById('btn-mount').classList.toggle('on', S.mountDemo);
-    document.getElementById('mount-card').classList.toggle('show', S.mountDemo);
-    if (S.mountDemo) {
-      S.mountAutoExplode = true;
-      if (S.xray) toggleXray(); // Solid realistic OTR rubber tire + yellow steel rim for crisp mechanical inspection!
-      if (S.showPins) togglePins(); // Hide 2D pin overlays during close-up mechanical CAD view so wheel hardware is 100% unobstructed!
-      setCam(1.18, 0.14, 2.35, 1.98, 1.24, 2.28);
-      showVoiceToast('🔧 轮端快拆 3D 拆解演示', '观察黄色轮毂凹槽内：拧开钢罩螺栓，外接无线节点像拧瓶盖一样直接从金属气门延长管拧下，免扒大胎 30 秒换电池！');
-      beep(860, 0.07);
+  const inspection = { goal:0, start:0, origin:0, duration:1, waitUntil:0, saved:null };
+  const partNames=['气门延长管','铜六角接头','防飞石钢罩','压温采集板','供电电池','无线节点外壳'];
+  const partLayer=$id('part-labels');
+  const svgNS='http://www.w3.org/2000/svg';
+  function leader(svg,color) {
+    const path=document.createElementNS(svgNS,'path'), dot=document.createElementNS(svgNS,'circle');
+    path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','1.35');
+    dot.setAttribute('r',3.2);dot.setAttribute('fill',color);dot.setAttribute('stroke','#fff');
+    svg.append(path,dot);
+    return (x,y,u,v)=>{
+      path.setAttribute('d','M'+x+','+y+' L'+x+','+(y+(v-y)*.62)+' L'+u+','+v);
+      dot.setAttribute('cx',x); dot.setAttribute('cy',y);
+    };
+  }
+  const partSvg=document.createElementNS(svgNS,'svg');partLayer.appendChild(partSvg);
+  const partLabels=partNames.map((name,i)=>{
+    const label=document.createElement('button');
+    const explain=[
+      '轮辋凹槽内的金属延长管引出胎压，拆下采集器时保留在轮上。',
+      '铜六角接头将采集器旋接到气门延长管上，便于从外侧维护。',
+      '多孔钢罩用螺栓固定，保护气门嘴和采集器，减少飞石直接撞击。',
+      '压力与温度信号在轮端采集。原型用 XGZP6847A 测压，用 DS18B20 测温。',
+      '轮端节点独立供电。图中电池展示供电位置，容量和尺寸未定。',
+      '轮端节点通过 433.92 MHz 或 BLE 把压温数据传给驾驶舱 STM32。'
+    ];
+    label.onclick=()=>{
+      $id('mc-anim-lbl').textContent=explain[i];
+      partLayer.querySelectorAll('button').forEach(b=>b.classList.toggle('chosen',b===label));
+    };
+    label.className='part-label'; label.innerHTML='<b>0'+(i+1)+'</b>'+name;
+    partLayer.appendChild(label);
+    const line=document.createElementNS(svgNS,'g');partSvg.appendChild(line);
+    return {label,line,draw:leader(line,'#7ce7ff'),anchor:mountRoot.userData.anchors[i]};
+  });
+  partLayer.hidden=true;
+  heroWheelRoot.traverse(obj=>obj.layers.enable(1));
+  // Only the wheel and studio lights are on the inspection layer.
+  const studioKey=new THREE.DirectionalLight(0xfff4de,2.4);
+  studioKey.position.set(7,8,5);
+  const studioEdge=new THREE.DirectionalLight(0xb4dcff,2);
+  studioEdge.position.set(4,3,-6);
+  for(const light of [studioKey,studioEdge,new THREE.HemisphereLight(0xe9f6ff,0x546981,.75)]) {
+    light.layers.set(1); scene.add(light);
+  }
+  function positionParts(f) {
+    const {board,cell,capGroup,bolts,axis}=mountRoot.userData;
+    // Unlock, clear the inlet, unscrew, then show the internal stack. Reverse on reassembly.
+    const unlock=easeStep(f/.14), clear=easeStep((f-.12)/.19), lift=easeStep((f-.29)/.15);
+    const unscrew=easeStep((f-.44)/.22), open=easeStep((f-.64)/.22);
+    bolts.forEach(b=>{b.position.x=.242+.056*unlock;b.rotation.x=unlock*Math.PI*4;});
+    rockShroudGroup.position.set(.32*clear,.225*lift,0);
+    quickSensorGroup.position.x=.100+.174*unscrew;
+    quickSensorGroup.rotation.x=unscrew*Math.PI*4;
+    quickSensorGroup.scale.setScalar(1+.32*unscrew);
+    board.position.x=.082+.145*easeStep((f-.87)/.13);
+    cell.position.x=.104+.288*easeStep((f-.76)/.21);
+    capGroup.position.x=.119+.484*open;
+    probeCable.position.x=-.013;
+    axis.visible=f>.94;
+  }
+  function paintLabels() {
+    const show=S.mountDemo && S.mountExplodeVal>.97;
+    partLayer.hidden=!show;
+    if(!show) return;
+    const top=[],bottom=[];
+    partLabels.forEach((part,i)=>{
+      part.anchor.getWorldPosition(tmpV).project(camera);
+      part.x=(tmpV.x+1)*view.w/2;part.y=(1-tmpV.y)*view.h/2;
+      part.label.hidden=Math.abs(tmpV.x)>1 || Math.abs(tmpV.y)>1 || Math.abs(tmpV.z)>1;
+      if(!part.label.hidden) (i%2===0 ? top : bottom).push(part);
+      part.line.style.display=part.label.hidden?'none':'';
+    });
+    for(const row of [top,bottom]){
+      row.sort((a,b)=>a.x-b.x);
+      row.forEach((part,i)=>{
+        const gap=Math.min(view.w/(row.length+.35),view.h*.53);
+        const u=view.w/2+(i-(row.length-1)*.5)*gap;
+        const v=view.h/2 + (row===top?-1:1)*Math.min(view.h*.38,view.w*.35);
+        part.label.style.left=u+'px';part.label.style.top=v+'px';
+        part.draw(part.x,part.y,u,v);
+      });
+    }
+  }
+  function refreshMountState() {
+    const f=S.mountExplodeVal, opened=inspection.goal===1;
+    const action=f===inspection.goal ? (opened?'拆分完成 · 点零件名称看原理':'装配完成 · 无线节点已旋紧') :
+      (opened?['松开固定螺栓','移开多孔钢罩','旋下采集器','展开采集器内部']:['锁紧固定螺栓','装回多孔钢罩','旋紧采集器','装回电池与采集板'])[f<.14?0:f<.44?1:f<.65?2:3];
+    const lbl=$id('mc-anim-lbl');
+    if(lbl.textContent!==action) lbl.textContent=action;
+    document.querySelector('.mc-track i').style.transform='scaleX('+f+')';
+  }
+  function moveParts(goal,delay=0) {
+    partLayer.querySelectorAll(".chosen").forEach(el=>el.classList.remove("chosen"));
+    const distance=Math.abs(S.mountExplodeVal-goal);
+    Object.assign(inspection,{goal,origin:S.mountExplodeVal,start:performance.now()+(calm.matches?0:delay),
+      duration:calm.matches?1:Math.max(1,2400*distance),waitUntil:0});
+    $id('btn-mc-exp').textContent=goal?'一键装回':'一键拆分';
+    $id('btn-mc-auto').textContent=S.mountAutoExplode?'停止循环':'自动演示';
+    $id('btn-mc-auto').setAttribute('aria-pressed',String(S.mountAutoExplode));
+    refreshMountState();
+  }
+  function updateMount(now) {
+    if(!S.mountDemo) return;
+    const m=inspection;
+    if(S.mountExplodeVal!==m.goal) {
+      const t=Math.min(1,Math.max(0,(now-m.start)/m.duration));
+      S.mountExplodeVal=t===1?m.goal:m.origin+t*(m.goal-m.origin);
+      positionParts(S.mountExplodeVal); refreshMountState();
+    } else if(S.mountAutoExplode) {
+      if(!m.waitUntil) m.waitUntil=now+1600;
+      if(now>=m.waitUntil) moveParts(1-m.goal);
+    }
+  }
+  window.resetMountView=function() {
+    if(inspection.goal) setCam(.63,.20,1.59,2.62,.80,1.89,780);
+    else setCam(1.02,.18,1.06,2.08,.78,1.89,760);
+  };
+  window.toggleMountNote=function() {
+    const note=$id('mount-note'); note.hidden=!note.hidden;
+    $id('btn-mc-note').setAttribute('aria-expanded',String(!note.hidden));
+    $id('btn-mc-note').textContent=note.hidden?'安装说明':'收起说明';
+  };
+  window.toggleMountDemo=function(force) {
+    const open=typeof force==='boolean'?force:!S.mountDemo;
+    if(S.mountDemo===open) return;
+    clearSheet();
+    S.mountDemo=open; S.mountAutoExplode=false; S.mountExplodeVal=0; positionParts(0);
+    document.body.classList.toggle('inspect',open);
+    $id('btn-mount').classList.toggle('on',open);
+    $id('mobile-mount').textContent=open?'返回矿车':'轮端拆解';
+    $id('mount-card').classList.toggle('show',open);
+    if(!$id('mount-note').hidden) toggleMountNote();
+    sizeView(); camera.layers.set(open?1:0);
+    renderer.shadowMap.enabled=!open;
+    for(const obj of [heroGlowRing,...rfRings]) obj.visible=!open;
+    if(open) {
+      inspection.saved={camera:fields.map(k=>cam['t'+k]),xray:S.xray};
+      if(S.xray) toggleXray();
+      fields.forEach((key,i)=>{cam[key]=[1.27,.19,2.62,2.035,.941,1.95][i];});
+      moveParts(1,390); resetMountView(); beep(860,.07);
     } else {
-      if (!S.xray) toggleXray();
-      if (!S.showPins) togglePins();
-      setCam(0.68, 0.21, 14.0, -0.20, 2.30, 0.15);
+      partLayer.hidden=true;
+      if(inspection.saved.xray!==S.xray) toggleXray();
+      setCam(...inspection.saved.camera);
     }
   };
-  window.toggleMountExplode = function() {
-    S.mountAutoExplode = !S.mountAutoExplode;
-    const lbl = document.getElementById('mc-anim-lbl');
-    if (lbl) lbl.textContent = S.mountAutoExplode
-      ? '当前状态：护罩展开 + 无线节点自动旋拧拆装演示中（可左键拖拽 360° 观察）'
-      : '当前状态：防护罩与无线节点已完全锁紧归位（点按钮再次演示 30 s 快拆）';
-    beep(740, 0.05);
+  window.toggleMountExplode=function() {
+    if(!S.mountDemo) return;
+    S.mountAutoExplode=false; moveParts(1-inspection.goal);
+    if(inspection.goal) resetMountView();
+    else setCam(.95,.20,1.42,2.193,.81,1.89,inspection.duration);
+    beep(740,.05);
+  };
+  window.toggleMountAuto=function() {
+    S.mountAutoExplode=!S.mountAutoExplode;
+    moveParts(S.mountAutoExplode && inspection.goal===S.mountExplodeVal ? 1-inspection.goal : inspection.goal);
+    setCam(.63,.20,1.59,2.62,.80,1.89,650);
   };
 
   window.toggleXray = function() {
@@ -2567,6 +3170,7 @@
   window.togglePins = function() {
     S.showPins = !S.showPins; document.getElementById('btn-pins').classList.toggle('on', S.showPins);
     document.getElementById('callout-layer').style.display = S.showPins ? 'block' : 'none';
+    $id('pin-leaders').style.display=S.showPins?'block':'none';
   };
   window.togglePanels = function() {
     S.hudHidden = !S.hudHidden; document.getElementById('btn-hud').classList.toggle('on', S.hudHidden);
@@ -2586,6 +3190,7 @@
   };
 
   window.setEnv = function(mode, userClick) {
+    if(S.mountDemo) toggleMountDemo(false);
     S.env = mode;
     document.getElementById('loc-out').classList.toggle('active', mode === 'OUTDOOR');
     document.getElementById('loc-pit').classList.toggle('active', mode === 'PIT');
@@ -2670,6 +3275,8 @@
   };
 
   window.runScenario = function(name, btnEl) {
+    if(S.mountDemo) toggleMountDemo(false);
+    if(narrow.matches && btnEl) clearSheet();
     S.scenario = name; S.scenTime = 0; S.probeDetached = false; S.probeTimer = 0;
     hazardNailGroup.visible = false; hazardBoulderGroup.visible = false; hazardSlopeGroup.visible = false;
     hazardState.type = null; hazardState.hit = false; hazardState.z = 16.5; hazardState.flash = 0; hazardState.autoDecelTimer = 0;
@@ -3557,6 +4164,7 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
   }
 
   window.togglePhoneSms = function() {
+    if(narrow.matches) clearSheet();
     const pop = document.getElementById('sms-pop');
     const willOpen = !pop.classList.contains('show');
     pop.classList.toggle('show', willOpen);
@@ -3643,30 +4251,41 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
   }
 
   const tmpV = new THREE.Vector3();
-  function updateAllPins() {
-    const specs = [
-      { id: 'pin-p', x: 2.32, y: 1.78, z: 3.10, danger: (S.mask & 3) !== 0, dx: -70, dy: -8 },
-      { id: 'pin-t', x: 1.78, y: 2.15, z: 1.48, danger: (S.mask & 12) !== 0, dx: 66, dy: -22 },
-      { id: 'pin-m', x: 2.05, y: 0.42, z: 2.40, danger: S.decelMode === 'DECEL', dx: 68, dy: 8 },
-      { id: 'pin-l', x: -0.34, y: 3.72, z: 2.58, danger: S.env === 'PIT' || S.mask !== 0, dx: 145, dy: -22 }
-    ];
-    const placed = [];
-    for (const sp of specs) {
-      const el = document.getElementById(sp.id);
-      tmpV.set(sp.x, sp.y, sp.z).project(camera);
-      let sx = (tmpV.x * 0.5 + 0.5) * window.innerWidth + sp.dx;
-      let sy = (-tmpV.y * 0.5 + 0.5) * window.innerHeight + sp.dy;
-      for (const p of placed) {
-        if (Math.abs(sx - p.x) < 210 && Math.abs(sy - p.y) < 50) sy = p.y - 56;
-      }
-      const ok = tmpV.z < 1 && sx > 362 && sx < window.innerWidth - 280 && sy > 132 && sy < window.innerHeight - 132;
-      el.style.opacity = ok ? '1' : '0';
-      el.style.pointerEvents = ok ? 'auto' : 'none';
-      if (ok) {
-        el.style.left = sx + 'px'; el.style.top = sy + 'px';
-        el.classList.toggle('danger', !!sp.danger);
-        placed.push({ x: sx, y: sy });
-      }
+  const pinMap = [
+    ['p','胎压采集',2.16,.79,1.92],['t','胎温探头',2.16,.75,1.87],
+    ['m','AO3400A 降速',1.81,.93,2.42],['l','STM32 主控',-.34,3.44,2.58]
+  ].map(([key,title,x,y,z],idx)=>{
+    const el=$id('pin-'+key), heading=el.querySelector('.pn');
+    el.title=heading.textContent+' · 查看算法推演';
+    heading.textContent=['①','②','③','④'][idx]+' '+title;
+    const node=document.createElementNS(svgNS,'g');$id('pin-leaders').appendChild(node);
+    return {el,point:new THREE.Vector3(x,y,z),node,draw:leader(node,idx===2?'#f68a22':'#087bba')};
+  });
+  function updateAllPins(){
+    const small=narrow.matches, horizontal=small && view.h<300 && view.w>view.h;
+    const minX=small||S.hudHidden?6:354, maxX=view.w-(small||S.hudHidden?6:278);
+    const danger=[S.mask&3,S.mask&12,S.decelMode==='DECEL',S.env==='PIT'||S.mask!==0];
+    const condensed=small||maxX-minX<670;
+    const bottom=small?view.h-26:view.h-166, top=small?(view.h<380?54:96):184;
+    const hideAll=small && ($id('neg-card').classList.contains('show') || $id('voice-toast').classList.contains('show'));
+    for(const [i,p] of pinMap.entries()) {
+      const {el,node,point}=p;
+      tmpV.copy(point).applyMatrix4(truck.matrixWorld).project(camera);
+      const x=(tmpV.x+1)*view.w/2, y=(1-tmpV.y)*view.h/2;
+      const right=i===1 || i===2, upper=i===3 || i===1;
+      const pad=condensed?54:94;
+      const u=right?maxX-pad:minX+pad;
+      let v=upper?top:bottom;
+      if(!small) v=upper?Math.max(top,Math.min(y-75,top+(bottom-top)*.25)):Math.min(bottom,Math.max(y+68,bottom-(bottom-top)*.28));
+      const visible=!hideAll && Math.abs(tmpV.z)<1 && x>0 && x<view.w && y>0 && y<view.h &&
+        (bottom-top>49 || !upper) && !(horizontal && i===3);
+      el.hidden=!visible;
+      node.style.display=visible?'':'none';
+      if(!visible) continue;
+      el.classList.toggle('danger',!!danger[i]);
+      el.classList.toggle('compact',condensed);
+      el.style.left=(view.x+u)+'px';el.style.top=(view.y+v)+'px';
+      p.draw(x,y,u,v);
     }
   }
 
@@ -3838,7 +4457,9 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
       sp.className = 'status-pill alarm';
       sp.textContent = `异常越限告警 · ${fLabel(S.mask)} (${fCode(S.mask)}) · 黑匣子与中文 PDU 短信已触发`;
     }
-
+    if (narrow.matches && !fault && !S.probeDetached)
+      sp.textContent = (S.env==='OUTDOOR' ? '露天矿区 · GPS 四星' : '封闭巷道 · 4G 补盲') + '  /  胎压阈值 ' + Math.round(S.pl) + '–' + Math.round(S.ph) + ' kPa';
+    $id('mobile-sms').classList.toggle('has-alert', S.smsList.length>0);
     document.getElementById('ld-relay').className = 'ld' + (fault ? ' b' : '');
     document.getElementById('ld-buz').className = 'ld' + (fault ? ' r' : '');
     document.getElementById('pv-p').textContent = S.pFilt.toFixed(1) + ' kPa' + ((S.mask&1)?' [欠压]':((S.mask&2)?' [超压]':''));
@@ -3853,22 +4474,13 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
   let prev = performance.now();
   function animate(now) {
     requestAnimationFrame(animate);
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    const elapsed=Math.max(0,(now-prev)/1000), dt=Math.min(.05,elapsed); prev=now;
 
     const t = now * 0.001, spdMS = S.mountDemo ? 0 : (S.vActual / 3.6);
     wheels.forEach(w => { w.rotation.x += spdMS * 0.62 * dt; });
     roadTex.offset.y -= spdMS * 0.048 * dt;
 
-    // Animate 3D Quick-Release Shroud & Screw-Off Wireless Sensor in Wheel Mount Demo!
-    const targetExp = (S.mountDemo && S.mountAutoExplode) ? (0.5 + 0.5 * Math.sin(t * 1.45 - 0.6)) : 0;
-    S.mountExplodeVal += (targetExp - S.mountExplodeVal) * Math.min(1, dt * 6.0);
-    if (rockShroudGroup && quickSensorGroup) {
-      const shroudStep = Math.min(1, S.mountExplodeVal * 1.6);
-      const sensorStep = Math.max(0, (S.mountExplodeVal - 0.28) / 0.72);
-      rockShroudGroup.position.x = 0.32 + shroudStep * 0.42;
-      quickSensorGroup.position.x = 0.26 + sensorStep * 0.24;
-      quickSensorGroup.rotation.x = sensorStep * Math.PI * 3.0; // Bottle-cap unscrew rotation!
-    }
+    updateMount(now);
 
     // Animate Living Open-Pit Mine Background (Excavator digging swing + distant bench truck crawling!)
     if (mineOutdoorGroup.visible) {
@@ -3942,21 +4554,13 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
       impactSpark.intensity = hazardState.flash * 5.0;
     } else { impactSpark.intensity = 0; }
 
-    // Animate directional 3D cone arrows strictly matching System Architecture:
-    // 1) All 3 other wireless wheel nodes ──▶ Cab STM32 Master (Uplink!)
-    auxLinks.forEach(al => {
-      al.phase = (al.phase + dt * 0.52) % 1.0;
-      const pNow = al.curve.getPoint(al.phase);
-      const pNxt = al.curve.getPoint(Math.min(0.999, al.phase + 0.04));
-      al.pulse.position.copy(pNow);
-      al.pulse.lookAt(truck.localToWorld(pNxt.clone()));
-    });
+
 
     // Physically realistic suspension heave + front/rear pitch over cobbles (ZERO ground/rock clipping!)
     const rumble = S.mountDemo ? 0 : ((S.vActual > 2 ? 0.014 : 0.002) + ((S.mask & 3) ? 0.020 : 0));
     const suspBase = (frontLift + rearLift) * 0.65;
-    truck.position.y = Math.max(0, suspBase + Math.sin(t * 17) * rumble);
-    truck.rotation.x = (rearLift - frontLift) * 0.18;
+    truck.position.y = S.mountDemo ? 0 : Math.max(0, suspBase + Math.sin(t * 17) * rumble);
+    truck.rotation.x = S.mountDemo ? 0 : (rearLift - frontLift) * 0.18;
     truck.rotation.z = S.mountDemo ? 0 : (Math.sin(t * 7.2) * (S.vActual > 2 ? 0.006 : 0.001) + (frontLift > 0 ? Math.sin(t * 15) * 0.012 : 0));
 
     // Dynamic Rear-Tire Gravel Dust Plume
@@ -3979,9 +4583,10 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     const fault = S.mask !== 0;
 
     let sx = 1, sy = 1, sz = 1;
-    if (isLowP) { const def = Math.min(0.24, (S.pl - S.pFilt)/145 + 0.09); sy = 1 - def; sz = 1 + def*0.62; sx = 1 + def*0.42; }
-    else if (isHighP) { const b = Math.min(0.15, (S.pFilt - S.ph)/165 + 0.06), v = Math.sin(t*32)*0.014; sy = 1+b+v; sz = 1+b+v; sx = 1+b*1.1; }
-    heroWheelRoot.scale.set(sx, sy, sz); heroWheelRoot.position.y = 1.08 * sy;
+    if (isLowP) { const def = Math.min(0.21, (S.pl - S.pFilt)/145 + 0.09); sy = 1 - def; sz = 1 + def*0.26; sx = 1 + def*0.42; }
+    else if (isHighP) { const b = Math.min(0.058, (S.pFilt - S.ph)/165 + 0.06), v = Math.sin(t*32)*0.007; sy = 1+b+v; sz = 1+b+v; sx = 1+b*1.1; }
+    if(S.mountDemo) sx=sy=sz=1;
+    heroWheelRoot.scale.set(sx,sy,sz); heroWheelRoot.position.y=1.08*sy;
 
     const heatRatio = Math.max(0, Math.min(1, (S.tMeas - (S.th - 14)) / 22));
     if (isHighT) {
@@ -4014,8 +4619,11 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
     heroGlowRing.material.color.setHex(hCol); heroGlowRing.material.opacity = fault ? (0.4 + Math.abs(Math.sin(t*8))*0.55) : 0.48;
     sensorLedMat.color.setHex(hCol); sensorLedMat.emissive.setHex(hCol);
 
-    if (S.probeDetached) { probeCable.position.x = 0.25 + Math.sin(t*14)*0.035; probeCable.material.color.setHex(0xef4444); probeCable.material.emissive.setHex(0xdc2626); }
-    else { probeCable.position.x = -0.08; probeCable.material.color.setHex(0x38bdf8); probeCable.material.emissive.setHex(0x0284c7); }
+    const disconnected = S.probeDetached && !S.mountDemo;
+    if(!S.mountDemo) probeCable.position.x=disconnected ? .266+Math.sin(t*14)*.012 : -.013;
+    probeCable.material.color.setHex(disconnected ? 0xef4444 : 0x38bdf8);
+    probeCable.material.emissive.setHex(disconnected ? 0xdc2626 : 0x0284c7);
+
 
     rfRings.forEach(rf => {
       rf.userData.phase = (rf.userData.phase + dt * (fault ? 1.5 : 0.7)) % 1;
@@ -4037,27 +4645,20 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
       const fl = Math.sin(t*15) > 0; beaconMat.emissiveIntensity = fl?2.6:0.25; beaconGlow.intensity = fl?2.6:0;
       cabOledMat.color.setHex(0xef4444); cabOledMat.emissive.setHex(0xdc2626); cabMcuLight.color.setHex(0xef4444);
       driverHead.rotation.y = Math.sin(t * 4) * 0.25 - 0.35;
-      linkTubeMat.color.setHex(0xef4444); linkPulse.material.color.setHex(0xfca5a5);
+
     } else {
       beaconMat.emissiveIntensity = 0.28; beaconGlow.intensity = 0;
       cabOledMat.color.setHex(0x38bdf8); cabOledMat.emissive.setHex(0x0284c7); cabMcuLight.color.setHex(0x38bdf8);
       driverHead.rotation.y = Math.sin(t * 0.8) * 0.08;
-      linkTubeMat.color.setHex(0x38bdf8); linkPulse.material.color.setHex(0x7dd3fc);
+
     }
-    // 2) Hero Wheel Wireless Node ──▶ Cab STM32 Master (2 directional uplink cones!)
-    const u1 = (t * (fault ? 1.05 : 0.58)) % 1.0;
-    const u2 = (u1 + 0.5) % 1.0;
-    linkPulse.position.copy(linkCurve.getPoint(u1));
-    linkPulse.lookAt(truck.localToWorld(linkCurve.getPoint(Math.min(0.999, u1 + 0.04)).clone()));
-    linkPulse2.position.copy(linkCurve.getPoint(u2));
-    linkPulse2.lookAt(truck.localToWorld(linkCurve.getPoint(Math.min(0.999, u2 + 0.04)).clone()));
-    // 3) Cab STM32 Master ──▶ AO3400A Actuator (directional downlink PWM control arrow!)
-    const cd = (t * (S.decelMode === 'DECEL' ? 1.35 : 0.55)) % 1.0;
-    ctrlPulse.position.copy(ctrlCurve.getPoint(cd));
-    ctrlPulse.lookAt(truck.localToWorld(ctrlCurve.getPoint(Math.min(0.999, cd + 0.04)).clone()));
-    ctrlTubeMat.color.setHex(S.decelMode === 'DECEL' ? 0xef4444 : 0xf97316);
-    ctrlTubeMat.opacity = (S.decelMode === 'DECEL' || fault) ? 0.85 : 0.35;
-    ctrlPulse.material.color.setHex(S.decelMode === 'DECEL' ? 0xfca5a5 : 0xfb923c);
+    if(!S.mountDemo){
+      const flowTime = calm.matches ? 0 : Math.min(.16,elapsed);
+      const decel=S.decelMode==='DECEL';
+      tickPath(uplink,flowTime,fault? .78:.43,fault?0xf32234:0x007be6);
+      tickPath(downlink,flowTime,decel? .95:.39,decel?0xff3e1c:0xf36508);
+      for(const link of auxLinks) tickPath(link,flowTime,.29,0x028ccb);
+    }
     // 4) Cab Roof Air780E 4G / HC-08 BLE Uplink Rings (radiating UP to Remote Supervisor on fault!)
     tx4gRings.forEach(rw => {
       rw.userData.phase = (rw.userData.phase + dt * (fault ? 1.2 : 0.45)) % 1.0;
@@ -4085,24 +4686,14 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
       });
     }
 
-    cam.yaw += (cam.tyaw - cam.yaw)*0.09; cam.pitch += (cam.tpitch - cam.pitch)*0.09; cam.dist += (cam.tdist - cam.dist)*0.09;
-    cam.tx  += (cam.ttx  - cam.tx )*0.09; cam.ty    += (cam.tty    - cam.ty   )*0.09; cam.tz   += (cam.ttz   - cam.tz  )*0.09;
-    camera.position.set(
-      cam.tx + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
-      cam.ty + cam.dist * Math.sin(cam.pitch),
-      cam.tz + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
-    );
-    camera.lookAt(cam.tx, cam.ty, cam.tz);
+    updateView(now,elapsed);
 
     renderer.render(scene, camera);
-    if (S.showPins) { updateAllPins(); }
+    if(S.mountDemo) paintLabels();
+    else if(S.showPins) updateAllPins();
   }
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+
 
   updateLocUI();
   tickFirmware(0.08);
