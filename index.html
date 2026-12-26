@@ -1818,46 +1818,97 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   rimCyan.position.set(-12, 7, -10);
   scene.add(rimCyan);
 
-  // RUGGED UNPAVED GRAVEL & RED-OCHRE MINE HAUL ROAD TEXTURE (NO CITY HIGHWAY LINES!)
+  // RUGGED UNPAVED GRAVEL & RED-OCHRE MINE HAUL ROAD TEXTURE (HIGH-CLARITY MOTION CUES!)
   function makeMineRoadTex() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
     const g = c.getContext('2d');
     const grd = g.createLinearGradient(0, 0, 512, 0);
-    grd.addColorStop(0.00, '#6e5742');
-    grd.addColorStop(0.14, '#7d654e');
-    grd.addColorStop(0.28, '#544538'); // Left heavy tire rut
-    grd.addColorStop(0.42, '#7c6652'); // Center dusty ridge
-    grd.addColorStop(0.58, '#7c6652');
-    grd.addColorStop(0.72, '#544538'); // Right heavy tire rut
-    grd.addColorStop(0.86, '#7d654e');
-    grd.addColorStop(1.00, '#6e5742');
+    grd.addColorStop(0.00, '#8d7357');
+    grd.addColorStop(0.10, '#a38768');
+    grd.addColorStop(0.27, '#6d5843'); // Left heavy tire rut
+    grd.addColorStop(0.42, '#9e8466'); // Center dusty ridge
+    grd.addColorStop(0.58, '#9e8466');
+    grd.addColorStop(0.73, '#6d5843'); // Right heavy tire rut
+    grd.addColorStop(0.90, '#a38768');
+    grd.addColorStop(1.00, '#8d7357');
     g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
 
-    // Crushed gravel stones, dirt mottling & rough mine grit
+    // Crushed gravel stones, dirt mottling & coarse aggregate patches (makes forward speed unmistakable!)
     for (let i = 0; i < 11000; i++) {
       const x = Math.random() * 512, y = Math.random() * 512;
-      const sz = 1 + Math.random() * 3.2;
+      const sz = 1.2 + Math.random() * 3.8;
       const tone = Math.random();
-      if (tone < 0.35) g.fillStyle = `rgba(58,46,36,${0.25 + Math.random()*0.45})`;
-      else if (tone < 0.72) g.fillStyle = `rgba(148,122,96,${0.25 + Math.random()*0.45})`;
-      else g.fillStyle = `rgba(182,155,125,${0.22 + Math.random()*0.38})`;
+      if (tone < 0.36) g.fillStyle = `rgba(58,44,32,${0.28 + Math.random()*0.42})`;
+      else if (tone < 0.72) g.fillStyle = `rgba(164,138,108,${0.26 + Math.random()*0.38})`;
+      else g.fillStyle = `rgba(205,180,148,${0.24 + Math.random()*0.35})`;
       g.fillRect(x, y, sz, sz * 0.85);
     }
-    // Subtle heavy-lug tread impressions in the two tire ruts
-    g.fillStyle = 'rgba(42,33,26,0.28)';
-    for (let y = 0; y < 512; y += 22) {
-      g.fillRect(118, y, 52, 7);
-      g.fillRect(342, y + 10, 52, 7);
+    // Larger crushed aggregate pebbles & dark oil/mud patches for sharp motion parallax
+    for (let i = 0; i < 420; i++) {
+      const x = 24 + Math.random() * 464, y = Math.random() * 512;
+      g.fillStyle = i % 3 === 0 ? 'rgba(54,42,32,0.45)' : 'rgba(218,195,164,0.38)';
+      g.beginPath(); g.ellipse(x, y, 3 + Math.random() * 6, 2 + Math.random() * 4, Math.random() * 3, 0, Math.PI * 2); g.fill();
     }
-    // Scattered dusty washboard ripples across road
-    g.fillStyle = 'rgba(196,170,138,0.16)';
+    // Bold heavy-lug OTR tire tread impressions along both wheel tracks
+    g.fillStyle = 'rgba(42,32,24,0.42)';
+    for (let y = 0; y < 512; y += 26) {
+      g.fillRect(108, y, 62, 9);
+      g.fillRect(342, y + 12, 62, 9);
+    }
+    // Transverse grader washboard ripples across the haul road
+    g.fillStyle = 'rgba(222,198,166,0.24)';
     for (let y = 0; y < 512; y += 64) {
-      g.fillRect(42, y, 428, 12);
+      g.fillRect(32, y, 448, 10);
+      g.fillStyle = 'rgba(65,50,36,0.18)';
+      g.fillRect(32, y + 10, 448, 6);
+      g.fillStyle = 'rgba(222,198,166,0.24)';
+    }
+    // Weathered mining haul-lane dashed center & edge guide markings (instant forward speed perception!)
+    g.fillStyle = 'rgba(234,179,8,0.62)';
+    for (let y = 18; y < 512; y += 128) {
+      g.fillRect(250, y, 12, 64);
+    }
+    g.fillStyle = 'rgba(245,236,216,0.42)';
+    for (let y = 0; y < 512; y += 64) {
+      g.fillRect(24, y, 8, 34);
+      g.fillRect(480, y, 8, 34);
     }
     const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 13);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 24);
     t.anisotropy = 8;
     return t;
+  }
+
+  function makeQuarryFloorTex() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c4a47e'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 8500; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512, sz = 1.5 + Math.random() * 4.5;
+      g.fillStyle = Math.random() < 0.48 ? 'rgba(138,108,78,0.22)' : 'rgba(224,200,168,0.20)';
+      g.fillRect(x, y, sz * 1.4, sz);
+    }
+    for (let i = 0; i < 240; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512;
+      g.fillStyle = i % 2 === 0 ? 'rgba(112,86,62,0.28)' : 'rgba(232,210,180,0.25)';
+      g.beginPath(); g.ellipse(x, y, 5 + Math.random() * 14, 3 + Math.random() * 8, Math.random() * 3, 0, Math.PI * 2); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(18, 18);
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function makeHorizonMistTex() {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 256;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0.00, 'rgba(196,164,126,0.00)');
+    grd.addColorStop(0.42, 'rgba(196,164,126,0.18)');
+    grd.addColorStop(0.76, 'rgba(196,164,126,0.72)');
+    grd.addColorStop(1.00, 'rgba(196,164,126,1.00)');
+    g.fillStyle = grd; g.fillRect(0, 0, 16, 256);
+    return new THREE.CanvasTexture(c);
   }
 
   function makeHazardPostTex() {
@@ -1934,16 +1985,17 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   }
 
   const roadTex = makeMineRoadTex();
+  const quarryFloorTex = makeQuarryFloorTex();
   const tunnelRoadTex = makeTunnelRoadTex();
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.94, metalness: 0.04 });
   const road = new THREE.Mesh(
-    new THREE.PlaneGeometry(11.6, 120),
+    new THREE.PlaneGeometry(11.6, 224),
     roadMat
   );
-  road.rotation.x = -Math.PI / 2; road.receiveShadow = true; scene.add(road);
+  road.rotation.x = -Math.PI / 2; road.position.z = -8; road.receiveShadow = true; scene.add(road);
 
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xc9ab87, roughness: 0.96, metalness: 0.02 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), groundMat);
+  const groundMat = new THREE.MeshStandardMaterial({ map: quarryFloorTex, color: 0xffffff, roughness: 0.97, metalness: 0.02 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06; ground.receiveShadow = true; scene.add(ground);
 
   // =========================================================================
@@ -1992,7 +2044,6 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   }
 
   const strataTex1 = makeQuarryStrataTex('#9b8064', '#b6997a', '#6d5540');
-  groundMat.map = strataTex1; groundMat.needsUpdate = true;
   const strataTex2 = makeQuarryStrataTex('#846a51', '#9e8165', '#584433');
   const strataTex3 = makeQuarryStrataTex('#6c5642', '#866b53', '#453528');
   const rockMat1 = new THREE.MeshStandardMaterial({ map: strataTex1, color: 0xffffff, roughness: 0.92, metalness: 0.03 });
@@ -2011,14 +2062,19 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   const quarrySkyMat = new THREE.MeshBasicMaterial({ map: panoTex, side: THREE.BackSide, fog: false, color: 0xffffff });
   // Wide panoramic cylinder wrapping 360° around the pit; horizon aligns with road level so mountains & benches sit naturally!
   const quarrySkyCyl = new THREE.Mesh(new THREE.CylinderGeometry(108, 108, 72, 64, 1, true), quarrySkyMat);
-  quarrySkyCyl.position.set(0, 22.5, 0);
+  quarrySkyCyl.position.set(0, 20.5, 0);
   quarrySkyCyl.rotation.y = Math.PI * 0.25;
   mineOutdoorGroup.add(quarrySkyCyl);
+  // Soft atmospheric quarry-dust mist band dissolving the ground-to-horizon seam smoothly (ZERO hard pasted line!)
+  const horizonMistMat = new THREE.MeshBasicMaterial({ map: makeHorizonMistTex(), side: THREE.BackSide, transparent: true, depthWrite: false, fog: false });
+  const horizonMistCyl = new THREE.Mesh(new THREE.CylinderGeometry(104, 104, 19, 64, 1, true), horizonMistMat);
+  horizonMistCyl.position.set(0, 7.2, 0);
+  mineOutdoorGroup.add(horizonMistCyl);
   // Seamless zenith sky cap above the cylinder so looking straight up never shows a hole
   const quarrySkyCapMat = new THREE.MeshBasicMaterial({ color: 0x3b76bd, side: THREE.BackSide, fog: false });
   const quarrySkyCap = new THREE.Mesh(new THREE.CircleGeometry(110, 48), quarrySkyCapMat);
   quarrySkyCap.rotation.x = Math.PI / 2;
-  quarrySkyCap.position.y = 58.2;
+  quarrySkyCap.position.y = 56.2;
   mineOutdoorGroup.add(quarrySkyCap);
 
   // Subtle sculpted low rocky foreground embankments far outside road (never tall cardboard walls!)
@@ -2042,8 +2098,8 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   padR.receiveShadow = true;
   mineOutdoorGroup.add(padR);
 
-  // Smooth Continuous Stratified Safety Berms along Haul Road Edges (x = ±8.05m) + Crushed Shoulder Rocks
-  const bermGeo = makeTerraceGeo(0.75, 2.25, 0.72, 130);
+  // Smooth Continuous Stratified Safety Berms stretching all the way to the horizon (224m -> zero truncated ends!)
+  const bermGeo = makeTerraceGeo(0.75, 2.25, 0.72, 224);
   [-1, 1].forEach(side => {
     const berm = new THREE.Mesh(bermGeo, rockMat1);
     berm.position.set(side * 8.05, -0.02, -8);
@@ -2165,8 +2221,27 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   plantGroup.rotation.y = -0.34;
   mineOutdoorGroup.add(plantGroup);
 
+  // Group left excavator + pad + ore pile AND right crusher + pad so the whole quarry scrolls smoothly past the moving truck!
+  const scrollingQuarrySites = [];
+  const excSite = new THREE.Group();
+  excSite.position.set(-18.2, 0, -23.5);
+  padL.position.set(0, -0.05, 0);
+  excGroup.position.set(0, 1.05, 0);
+  excOrePile.position.set(3.2, 1.0, 4.3);
+  excSite.add(padL, excGroup, excOrePile);
+  mineOutdoorGroup.add(excSite);
+  scrollingQuarrySites.push(excSite);
+
+  const plantSite = new THREE.Group();
+  plantSite.position.set(19.2, 0, 18.0);
+  padR.position.set(0, -0.05, -2.0);
+  plantGroup.position.set(0, 1.05, 0);
+  plantSite.add(padR, plantGroup);
+  mineOutdoorGroup.add(plantSite);
+  scrollingQuarrySites.push(plantSite);
+
   // 4. Two High-Detail Tapered Steel Mine Floodlight Towers (Concrete plinth + cage ladder + 6 LED floodlights)
-  [[-16.2, 0, -35], [16.8, 0, -36]].forEach(([tx, ty, tz]) => {
+  [[-16.2, 0, -35], [16.8, 0, 32]].forEach(([tx, ty, tz]) => {
     const tw = new THREE.Group();
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.65, 1.35), rockMat3); plinth.position.y = 0.32;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.30, 13.4, 12), qSteel); pole.position.y = 6.9;
@@ -2186,6 +2261,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     tw.add(plinth, pole, plat, guard, bar);
     tw.position.set(tx, ty, tz);
     mineOutdoorGroup.add(tw);
+    scrollingQuarrySites.push(tw);
   });
 
   // 5. High-Detail Scrolling Roadside Infrastructure (Delineators, Dual-Post Warning Gantry, Solar 4G Mine Relay!)
@@ -2194,7 +2270,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   const hazMat = new THREE.MeshStandardMaterial({ map: hazTex, roughness: 0.42 });
   const beaconCapMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.78 });
 
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const side = (i % 2 === 0) ? -1 : 1;
     const grp = new THREE.Group();
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.16, 12), qDark); collar.position.y = 0.08;
@@ -2210,7 +2286,7 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
       rk.rotation.set(0.2, i * 0.8 + r, 0.1);
       grp.add(rk);
     }
-    grp.position.set(side * 6.85, 0, -52 + i * 6.8);
+    grp.position.set(side * 6.85, 0, -96 + i * 7.8);
     scene.add(grp);
     scrollingMineProps.push(grp);
   }
@@ -2561,64 +2637,220 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
     cn.rotation.x = -Math.PI / 2 + 0.12; cn.position.set(x, 0.95, 6.75); truck.add(hl, cn);
   });
 
-  // TRANSPARENT ARMORED CAB + 3D DRIVER + VISIBLE STM32 MASTER CONTROL MODULE INSIDE!
-  const cabGlassMat = new THREE.MeshStandardMaterial({
-    color: 0x23506b, metalness: 0.15, roughness: 0.08, transparent: true, opacity: 0.38, depthWrite:false, side: THREE.DoubleSide
-  });
-  const cabShell = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.32, 1.72), cabGlassMat);
-  cabShell.position.set(-0.76, 3.52, 2.08);
-  truck.add(cabShell);
-  const pillarGeo = new THREE.CylinderGeometry(0.048, 0.048, 1.34, 8);
-  [[-1.50, 1.26], [-1.50, 2.90], [-0.02, 1.26], [-0.02, 2.90]].forEach(([px, pz]) => {
-    const pil = new THREE.Mesh(pillarGeo, mYellow); pil.position.set(px, 3.52, pz); truck.add(pil);
-  });
-  const cabFloor = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.12, 1.76), mSteel); cabFloor.position.set(-0.76, 2.90, 2.08);
-  const cabRoof  = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.10, 1.80), mYellow); cabRoof.position.set(-0.76, 4.18, 2.08);
-  truck.add(cabFloor, cabRoof);
+  // =========================================================================
+  // AAA INDUSTRIAL CAT-CLASS ARMORED ROPS CAB + ARTICULATED DRIVER + WRAP-AROUND COCKPIT + V2 STM32 PCB!
+  // =========================================================================
+  function makeDashClusterTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = '#07101e'; g.fillRect(0, 0, 256, 96);
+    g.strokeStyle = '#1e3a5f'; g.lineWidth = 2; g.strokeRect(4, 4, 248, 88);
+    // Twin circular gauges (RPM & Speed)
+    [[64, 50, '#38bdf8', 'RPM'], [192, 50, '#10b981', 'KM/H']].forEach(([cx, cy, col, lbl]) => {
+      g.strokeStyle = '#334155'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
+      g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 1.85); g.stroke();
+      g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 18, cy - 12); g.stroke();
+      g.fillStyle = '#cbd5e1'; g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.fillText(lbl, cx, cy + 22);
+    });
+    // Center LCD bar + indicator LEDs
+    g.fillStyle = '#0c2340'; g.fillRect(104, 22, 48, 42);
+    g.fillStyle = '#38bdf8'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.fillText('TPMS', 128, 39);
+    g.fillStyle = '#10b981'; g.fillText('OK', 128, 56);
+    ['#10b981', '#38bdf8', '#f59e0b', '#10b981'].forEach((col, i) => {
+      g.fillStyle = col; g.beginPath(); g.arc(110 + i * 12, 76, 3.2, 0, Math.PI * 2); g.fill();
+    });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
 
-  // 3D Driver Figure inside Transparent Cab
-  const driverGroup = new THREE.Group();
-  driverGroup.position.set(-0.82, 3.00, 1.96);
-  const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.10), mDark); seatBack.position.set(0, 0.36, -0.22);
-  const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.44), mDark); seatBase.position.set(0, 0.10, 0);
-  const vestMat  = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6, emissive: 0x7c2d12, emissiveIntensity: 0.18 });
-  const torso    = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.50, 14), vestMat); torso.position.set(0, 0.42, 0.02);
-  const stripe   = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.20, 0.08, 14), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })); stripe.position.set(0, 0.44, 0.02);
-  const driverHead = new THREE.Group(); driverHead.position.set(0, 0.78, 0.04);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 }));
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 12, 0, Math.PI*2, 0, Math.PI*0.58),
-    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.28, metalness: 0.15 }));
-  helmet.position.y = 0.03;
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-  brim.position.set(0, 0.04, 0.05);
-  driverHead.add(face, helmet, brim);
-  const armGeo = new THREE.CylinderGeometry(0.048, 0.045, 0.44, 10);
-  [-0.22, 0.22].forEach(ax => {
-    const arm = new THREE.Mesh(armGeo, new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.7 }));
-    arm.position.set(ax, 0.50, 0.24); arm.rotation.x = Math.PI * 0.42; driverGroup.add(arm);
+  const cabMatTrim  = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55, metalness: 0.35 });
+  const cabMatSeat  = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.85, metalness: 0.08 });
+  const cabMatFab   = new THREE.MeshStandardMaterial({ color: 0x2c3645, roughness: 0.90, metalness: 0.05 });
+  const cabGlassMat = new THREE.MeshStandardMaterial({
+    color: 0x1e4a63, metalness: 0.20, roughness: 0.05, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide
   });
-  const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.45, 10), mSteel);
-  colMesh.position.set(0, 0.42, 0.56); colMesh.rotation.x = -0.58;
-  const sWheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.026, 10, 24), mDark);
-  sWheel.position.set(0, 0.56, 0.44); sWheel.rotation.x = 0.55;
-  driverGroup.add(seatBack, seatBase, torso, stripe, driverHead, colMesh, sWheel);
+
+  // 1) Armored Lower Steel Cab Door Skirt, Rear Bulkhead, Floor & Roof + ROPS Pillars + Black Window Gaskets
+  const cabFloor = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.12, 1.80), mSteel); cabFloor.position.set(-0.76, 2.90, 2.08);
+  const cabRoof  = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.11, 1.86), mYellow); cabRoof.position.set(-0.76, 4.19, 2.08); cabRoof.castShadow = true;
+  // Lower yellow steel door sills (front apron + left/right lower doors + rear solid firewall up to window sill)
+  const cabSkirtFront = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.42, 0.07), mYellow); cabSkirtFront.position.set(-0.76, 3.14, 2.94);
+  const cabSkirtBack  = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.56, 0.08), mYellow); cabSkirtBack.position.set(-0.76, 3.22, 1.22);
+  const cabSkirtL     = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 1.76), mYellow); cabSkirtL.position.set(-1.54, 3.14, 2.08);
+  const cabSkirtR     = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 1.76), mYellow); cabSkirtR.position.set(0.02, 3.14, 2.08);
+  // Exterior door handle, rubber sill strip & steel grab rail beside left cab door
+  const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.16), cabMatTrim); doorHandle.position.set(-1.59, 3.24, 1.82);
+  const doorSeam   = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.40, 0.02), cabMatTrim); doorSeam.position.set(-1.58, 3.14, 1.62);
+  const sillTrimF  = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.045, 0.09), cabMatTrim); sillTrimF.position.set(-0.76, 3.36, 2.94);
+  const sillTrimL  = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.045, 1.78), cabMatTrim); sillTrimL.position.set(-1.54, 3.36, 2.08);
+  const sillTrimR  = sillTrimL.clone(); sillTrimR.position.x = 0.02;
+  // Upper window glass panes (front, left, right, rear) with crisp dark rubber mullions
+  const glassFront = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.78), cabGlassMat); glassFront.position.set(-0.76, 3.76, 2.94);
+  const glassBack  = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.62), cabGlassMat); glassBack.position.set(-0.76, 3.82, 1.22);
+  const glassLeft  = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 0.78), cabGlassMat); glassLeft.rotation.y = Math.PI/2; glassLeft.position.set(-1.54, 3.76, 2.08);
+  const glassRight = glassLeft.clone(); glassRight.position.x = 0.02;
+  // Robust rectangular ROPS pillars (4 corners + mid-door B-pillar mullion)
+  [[-1.53, 1.24], [-1.53, 2.92], [0.01, 1.24], [0.01, 2.92]].forEach(([px, pz]) => {
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.085, 1.30, 0.085), mYellow); pil.position.set(px, 3.54, pz); truck.add(pil);
+    const inTrim = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.80, 0.095), cabMatTrim); inTrim.position.set(px, 3.76, pz); truck.add(inTrim);
+  });
+  [-1.53, 0.01].forEach(sx => {
+    const midBar = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.78, 0.045), cabMatTrim); midBar.position.set(sx, 3.76, 2.18); truck.add(midBar);
+  });
+  // External dark front sun visor + 3 amber cab clearance LEDs + connected dual windshield wipers + interior rear-view mirror + roof HVAC box
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 0.24), cabMatTrim); visor.position.set(-0.76, 4.12, 3.04); visor.rotation.x = 0.26;
+  const cabAmberMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+  [-1.08, -0.76, -0.44].forEach(lx => {
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.032, 0.03), cabAmberMat);
+    led.position.set(lx, 4.16, 3.07); truck.add(led);
+  });
+  [-1.08, -0.44].forEach(wx => {
+    const piv = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.04, 10), cabMatTrim);
+    piv.rotation.x = Math.PI / 2; piv.position.set(wx, 3.38, 2.96);
+    const wArm = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.34, 0.016), cabMatTrim);
+    wArm.position.set(wx + 0.055, 3.53, 2.97); wArm.rotation.z = -0.32;
+    const wBlade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.42, 0.014), cabMatTrim);
+    wBlade.position.set(wx + 0.11, 3.66, 2.975); wBlade.rotation.z = -0.32;
+    truck.add(piv, wArm, wBlade);
+  });
+  const rvMirror = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, 0.03), cabMatTrim); rvMirror.position.set(-0.76, 4.02, 2.82);
+  const roofHvac = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, 0.50), cabMatTrim); roofHvac.position.set(-0.88, 4.28, 1.56);
+  const hvacGrill = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.04), mSteel); hvacGrill.position.set(-0.88, 4.28, 1.82);
+  // Exterior steel entry grab rail along left rear cab corner
+  const cabGrab = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.72, 8), mYellow);
+  cabGrab.position.set(-1.60, 3.52, 1.32); truck.add(cabGrab);
+  truck.add(cabFloor, cabRoof, cabSkirtFront, cabSkirtBack, cabSkirtL, cabSkirtR, doorHandle, doorSeam, sillTrimF, sillTrimL, sillTrimR, glassFront, glassBack, glassLeft, glassRight, visor, rvMirror, roofHvac, hvacGrill);
+
+  // 2) Ergonomic Air-Suspension Operator Seat + Articulated Realistic Mining Driver + Steering/Pedals/Levers
+  const driverGroup = new THREE.Group();
+  driverGroup.position.set(-0.84, 2.96, 1.92);
+
+  // Pneumatic accordion suspension base + steel seat rails
+  const seatPed = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.18, 12), cabMatTrim); seatPed.position.set(0, 0.09, -0.04);
+  const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.44), cabMatSeat); seatBase.position.set(0, 0.21, 0.0);
+  // Side thigh bolsters + ergonomic lumbar backrest + headrest + twin padded armrests
+  [-0.22, 0.22].forEach(bx => {
+    const thBol = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.11, 0.44), cabMatFab); thBol.position.set(bx, 0.24, 0.0);
+    const bkBol = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.54, 0.12), cabMatFab); bkBol.position.set(bx, 0.50, -0.17); bkBol.rotation.x = -0.12;
+    const armRst = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.34), cabMatSeat); armRst.position.set(bx * 1.16, 0.45, 0.03);
+    driverGroup.add(thBol, bkBol, armRst);
+  });
+  const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.54, 0.10), cabMatSeat); seatBack.position.set(0, 0.50, -0.20); seatBack.rotation.x = -0.12;
+  const headRest = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.09), cabMatFab); headRest.position.set(0, 0.85, -0.24);
+  const hrPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8), mChrome); hrPostL.position.set(-0.06, 0.77, -0.22);
+  const hrPostR = hrPostL.clone(); hrPostR.position.x = 0.06;
+  driverGroup.add(seatPed, seatBase, seatBack, headRest, hrPostL, hrPostR);
+
+  // Articulated Seated Operator (Legs + Boots, Navy Workwear + Hi-Vis Reflective Safety Vest, Bent Arms Gripping Wheel!)
+  const matPants = new THREE.MeshStandardMaterial({ color: 0x172554, roughness: 0.82 });
+  const matBoot  = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.72 });
+  const matShirt = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.75 });
+  const vestMat  = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.58, emissive: 0x7c2d12, emissiveIntensity: 0.15 });
+  const reflMat  = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x94a3b8, emissiveIntensity: 0.35, roughness: 0.25 });
+  const skinMat  = new THREE.MeshStandardMaterial({ color: 0xe8ba8c, roughness: 0.62 });
+  const gloveMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.78 });
+
+  // Seated thighs + knees + shins + work boots resting on pedals
+  [-0.11, 0.11].forEach(lx => {
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.36, 10), matPants);
+    thigh.rotation.x = Math.PI * 0.48; thigh.position.set(lx, 0.29, 0.18);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.064, 10, 10), matPants); knee.position.set(lx, 0.28, 0.36);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.30, 10), matPants);
+    shin.rotation.x = -0.22; shin.position.set(lx, 0.15, 0.41);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.075, 0.18), matBoot); boot.position.set(lx, 0.05, 0.48);
+    driverGroup.add(thigh, knee, shin, boot);
+  });
+
+  // Contoured torso + natural shoulder joints + hi-vis safety vest with horizontal & twin vertical reflective stripes + red seatbelt
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.21), vestMat); torso.position.set(0, 0.52, -0.02); torso.rotation.x = -0.06;
+  [-0.19, 0.19].forEach(sx => {
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), matShirt); sh.position.set(sx, 0.67, -0.02); driverGroup.add(sh);
+  });
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.05, 12), matShirt); collar.position.set(0, 0.74, -0.02);
+  const reflH1 = new THREE.Mesh(new THREE.BoxGeometry(0.352, 0.042, 0.222), reflMat); reflH1.position.set(0, 0.44, -0.02);
+  const reflH2 = reflH1.clone(); reflH2.position.y = 0.56;
+  [-0.095, 0.095].forEach(vx => {
+    const vStr = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.34, 0.224), reflMat); vStr.position.set(vx, 0.56, -0.02); driverGroup.add(vStr);
+  });
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.44, 0.018), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 }));
+  belt.position.set(-0.02, 0.53, 0.095); belt.rotation.z = 0.52;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.058, 0.09, 10), skinMat); neck.position.set(0, 0.78, -0.01);
+  driverGroup.add(torso, collar, reflH1, reflH2, belt, neck);
+
+  // Detailed Operator Head + Safety Goggles + Sculpted CAT Yellow Mining Hard Hat (animated via driverHead!)
+  const driverHead = new THREE.Group(); driverHead.position.set(0, 0.87, 0.01);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.118, 16, 16), skinMat); face.scale.set(0.95, 1.08, 1.0);
+  const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.052, 0.06), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.15 }));
+  goggles.position.set(0, 0.015, 0.098);
+  const helmetMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.24, metalness: 0.14 });
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.138, 18, 14, 0, Math.PI*2, 0, Math.PI*0.56), helmetMat);
+  helmet.position.y = 0.032;
+  const helmRidge = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.035, 0.21), helmetMat); helmRidge.position.set(0, 0.16, 0.0);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.154, 0.018, 18), helmetMat); brim.position.set(0, 0.044, 0.042);
+  const headlamp = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.03), cabMatTrim); headlamp.position.set(0, 0.095, 0.132);
+  const hlLens = new THREE.Mesh(new THREE.CircleGeometry(0.016, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a })); hlLens.position.set(0, 0.095, 0.149);
+  driverHead.add(face, goggles, helmet, helmRidge, brim, headlamp, hlLens);
+
+  // Anatomically Accurate Bent Arms (Shoulder -> Down-Forward Upper Arm -> Elbow -> Forward-Up Forearm -> Gloved Hand gripping 10 & 2!)
+  [-1, 1].forEach(sgn => {
+    const upArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.040, 0.25, 10), matShirt);
+    upArm.position.set(sgn * 0.20, 0.58, 0.065); upArm.rotation.x = -0.74; upArm.rotation.z = sgn * 0.08;
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matShirt); elbow.position.set(sgn * 0.20, 0.49, 0.15);
+    const foreArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.28, 10), matShirt);
+    foreArm.position.set(sgn * 0.178, 0.54, 0.28); foreArm.rotation.x = 1.20; foreArm.rotation.z = sgn * 0.16;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 10), gloveMat); hand.position.set(sgn * 0.155, 0.59, 0.41);
+    driverGroup.add(upArm, elbow, foreArm, hand);
+  });
+
+  // Sculpted Steering Column (plugged cleanly into wheel hub!) + 3-Spoke Dished Steering Wheel + Floor Brake/Throttle Pedals + Right-Hand Shift/Hoist Levers
+  const colShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.066, 0.42, 12), cabMatTrim);
+  colShroud.position.set(0, 0.43, 0.53); colShroud.rotation.x = -0.62;
+  const sWheelGroup = new THREE.Group(); sWheelGroup.position.set(0, 0.58, 0.43); sWheelGroup.rotation.x = 0.62;
+  const sWheelRim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 12, 28), cabMatTrim);
+  const sWheelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.04, 14), cabMatSeat); sWheelHub.rotation.x = Math.PI/2;
+  const sWheelLogo = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.018, 0.044), mYellow);
+  for (let sp = 0; sp < 3; sp++) {
+    const ang = sp * (Math.PI * 2 / 3) + Math.PI / 6;
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.15, 0.018), mSteel);
+    spoke.position.set(Math.cos(ang) * 0.075, Math.sin(ang) * 0.075, -0.008);
+    spoke.rotation.z = ang + Math.PI / 2;
+    sWheelGroup.add(spoke);
+  }
+  sWheelGroup.add(sWheelRim, sWheelHub, sWheelLogo);
+
+  // Brake & Accelerator Pedals on Floor
+  const pedBrake = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.02), mSteel); pedBrake.position.set(-0.07, 0.11, 0.60); pedBrake.rotation.x = -0.45;
+  const pedGas   = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.13, 0.02), mSteel); pedGas.position.set(0.11, 0.11, 0.62); pedGas.rotation.x = -0.55;
+
+  // Right-Hand Side Console with Transmission Gear Shift (Red Knob) & Dump Hoist Lever (Yellow Knob)
+  const sideConsole = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.62), cabMatTrim); sideConsole.position.set(0.42, 0.20, 0.18);
+  const gearShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.26, 8), mChrome); gearShaft.position.set(0.38, 0.46, 0.28); gearShaft.rotation.x = 0.18;
+  const gearKnob  = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 })); gearKnob.position.set(0.38, 0.59, 0.30);
+  const hoistShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.22, 8), mChrome); hoistShaft.position.set(0.47, 0.44, 0.18); hoistShaft.rotation.x = -0.10;
+  const hoistKnob  = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.07, 10), mYellow); hoistKnob.rotation.z = Math.PI/2; hoistKnob.position.set(0.47, 0.55, 0.17);
+
+  driverGroup.add(driverHead, colShroud, sWheelGroup, pedBrake, pedGas, sideConsole, gearShaft, gearKnob, hoistShaft, hoistKnob);
   truck.add(driverGroup);
 
-  // VISIBLE REALISTIC BLUE V2 STM32F103C8T6 MASTER BOARD inside Transparent Cab (matches user's actual EasyEDA V2 Blue PCB!)
+  // 3) Wrap-Around Cockpit Dashboard + Backlit Digital Gauge Cluster + VISIBLE REALISTIC BLUE V2 STM32F103C8T6 PCB!
   const cabMcuGroup = new THREE.Group();
   cabMcuGroup.position.set(-0.34, 3.44, 2.58);
-  const dashBase = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.26, 0.46), mDark); dashBase.position.set(-0.42, -0.20, 0.04);
-  const dashCluster = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.9 }));
-  dashCluster.position.set(-0.56, -0.02, 0.12); dashCluster.rotation.x = -0.35;
-  const mcuPcb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.30, 0.055),
-    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x1e3a8a, emissiveIntensity: 0.35, roughness: 0.28, metalness: 0.2 }));
-  const mcuChip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.075), mDark); mcuChip.position.set(-0.04, -0.02, 0.02);
-  const mcuRelay = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.09), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3 })); mcuRelay.position.set(-0.04, -0.10, 0.04);
-  const mcuBuz = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 12), mDark); mcuBuz.rotation.x = Math.PI / 2; mcuBuz.position.set(0.14, -0.07, 0.035);
+  // Sculpted wrap-around dashboard + hooded gauge binnacle
+  const dashBase = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.34, 0.44), cabMatTrim); dashBase.position.set(-0.42, -0.25, 0.08);
+  const dashTopHood = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.36), cabMatSeat); dashTopHood.position.set(-0.50, -0.01, 0.10); dashTopHood.rotation.x = 0.14;
+  const dashCluster = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.19),
+    new THREE.MeshBasicMaterial({ map: makeDashClusterTex() }));
+  dashCluster.position.set(-0.50, -0.10, -0.06); dashCluster.rotation.y = Math.PI; dashCluster.rotation.x = 0.25;
+  // Angled metal stand holding the real Blue EasyEDA V2 STM32 PCB inside cab right side!
+  const pcbMount = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.10), mSteel); pcbMount.position.set(0.0, -0.12, 0.08);
+  const mcuPcb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.042),
+    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x1e3a8a, emissiveIntensity: 0.32, roughness: 0.28, metalness: 0.2 }));
+  const mcuChip = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.062), mDark); mcuChip.position.set(-0.04, -0.02, 0.018);
+  const mcuRelay = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.086, 0.082), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3 })); mcuRelay.position.set(-0.04, -0.095, 0.036);
+  const mcuBuz = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.056, 12), mDark); mcuBuz.rotation.x = Math.PI / 2; mcuBuz.position.set(0.14, -0.065, 0.032);
   const cabOledMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.6 });
-  const cabOled = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.13, 0.075), cabOledMat); cabOled.position.set(0.06, 0.06, 0.02);
+  const cabOled = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.062), cabOledMat); cabOled.position.set(0.06, 0.06, 0.018);
   const cabMcuLight = new THREE.PointLight(0x38bdf8, 1.3, 2.8); cabMcuLight.position.set(0, 0.06, -0.18);
-  cabMcuGroup.add(dashBase, dashCluster, mcuPcb, mcuChip, mcuRelay, mcuBuz, cabOled, cabMcuLight);
+  cabMcuGroup.add(dashBase, dashTopHood, dashCluster, pcbMount, mcuPcb, mcuChip, mcuRelay, mcuBuz, cabOled, cabMcuLight);
   truck.add(cabMcuGroup);
 
   // All links share the same arc-length parameter for the packet, arrow and fading trail.
@@ -2819,11 +3051,14 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
   const canopyLip = new THREE.Mesh(new THREE.BoxGeometry(3.40, 0.16, 0.08), stripeMat);
   canopyLip.position.set(0, 4.38, 3.05);
   [-1.48, 1.48].forEach(gx => {
-    const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.95), mYellowD);
-    gusset.position.set(gx, 4.20, 1.55); gusset.rotation.x = -0.22;
+    // Structural canopy gusset cleanly seated ABOVE cab roof & rear bed headboard (zero clipping into cab!)
+    const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 1.25), mYellowD);
+    gusset.position.set(gx, 4.35, 1.48); gusset.rotation.x = 0.06;
+    const rearBracket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.24), mYellowD);
+    rearBracket.position.set(gx, 4.14, 0.94);
     const workLight = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.11, 0.10), hlMat);
     workLight.position.set(gx * 0.72, 4.38, 3.10);
-    truck.add(gusset, workLight);
+    truck.add(gusset, rearBracket, workLight);
   });
   truck.add(canopy, canopyLip);
   // Bound each rotated stone by its largest radius inside all four walls.
@@ -3237,10 +3472,11 @@ body.inspect { --inspect-top:74px; --inspect-bottom:158px; background:#0b1928 }
       skyUniforms.midColor.value.setHex(th.skyMid);
       skyUniforms.bottomColor.value.setHex(th.skyBot);
       scene.fog.color.setHex(th.fog);
-      groundMat.color.setHex(th.id === 'light' ? 0xc9ab87 : th.ground);
+      groundMat.color.setHex(th.id === 'light' ? 0xffffff : th.ground);
     if (typeof quarrySkyMat !== 'undefined') {
       quarrySkyMat.color.setHex(th.id === 'dark' ? 0x26354d : (th.id === 'sunset' ? 0xff9f68 : 0xffffff));
       quarrySkyCapMat.color.setHex(th.id === 'dark' ? 0x0b1526 : (th.id === 'sunset' ? 0x7c2d12 : 0x3b76bd));
+      if (typeof horizonMistMat !== 'undefined') horizonMistMat.color.setHex(th.id === 'dark' ? 0x162033 : (th.id === 'sunset' ? 0xc2704a : 0xffffff));
     }
       rockMat1.color.setHex(th.rock1);
       rockMat2.color.setHex(th.rock2);
@@ -5533,24 +5769,31 @@ kf_x += K * (p_trim - kf_x); kf_P = (<span class="nu">1.0f</span> - K) * Pp;</pr
 
     const t = now * 0.001, spdMS = S.mountDemo ? 0 : (S.vActual / 3.6);
     wheels.forEach(w => { w.rotation.x += spdMS * 0.62 * dt; });
-    roadTex.offset.y -= spdMS * 0.048 * dt;
+    // True 1:1 physical ground speed synchronized across road, quarry floor, roadside berms & quarry machinery!
+    roadTex.offset.y -= spdMS * 0.107 * dt;
+    quarryFloorTex.offset.y -= spdMS * 0.075 * dt;
+    strataTex1.offset.x += spdMS * 0.045 * dt;
 
     updateMount(now);
 
-    // Smooth hydraulic excavator digging animation in the open-pit quarry
+    // Smooth hydraulic excavator digging animation + entire outdoor mine scrolling continuously past the truck!
     if (mineOutdoorGroup.visible) {
       exTurret.rotation.y = Math.sin(t * 0.42) * 0.36;
       exArmPivot.rotation.x = Math.sin(t * 0.85) * 0.14;
+      scrollingQuarrySites.forEach(site => {
+        site.position.z -= spdMS * 0.72 * dt;
+        if (site.position.z < -92) site.position.z += 182;
+      });
     }
 
-    // Scroll clean reflective mine delineator posts & warning sign (and tunnel steel arches in PIT mode!)
+    // Scroll clean reflective mine delineator posts, warning gantry & solar 4G relay (and tunnel steel arches in PIT mode!)
     if (S.env === 'OUTDOOR') {
       scrollingMineProps.forEach(b => {
-        b.position.z -= spdMS * 0.62 * dt;
-        if (b.position.z < -56) b.position.z += 110;
+        b.position.z -= spdMS * 0.72 * dt;
+        if (b.position.z < -96) b.position.z += 187.2;
       });
     } else {
-      tunnelRoadTex.offset.y -= spdMS * 0.048 * dt;
+      tunnelRoadTex.offset.y -= spdMS * 0.085 * dt;
       pitScrollSections.forEach(sec => {
         sec.position.z -= spdMS * 0.62 * dt;
         if (sec.position.z < -39) sec.position.z += 78.4;
